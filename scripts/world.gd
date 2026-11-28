@@ -3190,7 +3190,7 @@ func _preview_route() -> Array[Dictionary]:
 		{
 			"id": "herd_tail_close",
 			# Side-on evidence angle at the lead animal's actual tail root (local Z 1.48).
-			"position": Vector3(-24.5, _terrain_height(Vector2(-24.5, -50.5)) + 1.35, -50.5),
+			"position": Vector3(-37.0, _terrain_height(Vector2(-37.0, -50.5)) + 1.35, -50.5),
 			"target": Vector3(-31.0, _terrain_height(Vector2(-31.0, -52.0)) + 1.285, -50.52),
 			"duration": 1.0
 		},
