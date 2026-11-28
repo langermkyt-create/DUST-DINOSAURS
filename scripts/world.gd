@@ -3181,18 +3181,25 @@ func _preview_route() -> Array[Dictionary]:
 		},
 		{
 			"id": "herd_close",
-			# A deliberate 6.3 m head detail shot on the west flank; the following
-			# clearance leg moves monotonically away from the family before turning south.
+			# Head detail from the west-front quarter; the next stop swings to the side
+			# so the rear pelvis/tail attachment can be judged in the same fixed route.
 			"position": Vector3(-37.0, _terrain_height(Vector2(-37.0, -50.0)) + 1.35, -50.0),
 			"target": Vector3(-31.0, _terrain_height(Vector2(-31.0, -52.0)) + 1.95, -54.2),
-			"duration": 2.0
+			"duration": 1.5
+		},
+		{
+			"id": "herd_tail_close",
+			# Side-on evidence angle at the lead animal's actual tail root (local Z 1.48).
+			"position": Vector3(-24.5, _terrain_height(Vector2(-24.5, -50.5)) + 1.35, -50.5),
+			"target": Vector3(-31.0, _terrain_height(Vector2(-31.0, -52.0)) + 1.285, -50.52),
+			"duration": 1.0
 		},
 		{
 			"id": "herd_clearance",
 			# Move west of the herd before the longer southbound leg; never cut between animals.
 			"position": Vector3(-52.0, _terrain_height(Vector2(-52.0, -45.0)) + 0.2, -45.0),
 			"target": Vector3(-31.0, 2.2, -58.0),
-			"duration": 1.0
+			"duration": 0.5
 		},
 		{
 			"id": "south_detour",
