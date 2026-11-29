@@ -138,7 +138,7 @@ func _verify_embedded_root(world: Node3D, body: MeshInstance3D, pivot: Node3D, t
 		_fail(world, "A complete tapered-tail ring must cross the rear pelvis cap plane.")
 		return false
 	if tail_half_width < body_rear_half_width + 0.03 or tail_min_y > body_rear_min_y - 0.03 or tail_max_y < body_rear_max_y + 0.03:
-		_fail(world, "The tail's first rear-plane ring must overlap the pelvis cap by at least 0.03 m in width and height.")
+		_fail(world, "Tail/pelvis rear-plane margins (width, lower, upper) = " + str(tail_half_width - body_rear_half_width) + ", " + str(body_rear_min_y - tail_min_y) + ", " + str(tail_max_y - body_rear_max_y) + " m; each must be at least 0.03 m.")
 		return false
 	return true
 
