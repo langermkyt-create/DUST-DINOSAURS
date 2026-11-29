@@ -3,6 +3,7 @@ const PlayerScript = preload("res://scripts/player.gd")
 const PREVIEW_TWEEN_SPEED_SCALE := 3.5
 const PREVIEW_WAYPOINT_HOLD_SECONDS := 0.35
 const PREVIEW_CAMERA_FOV := 56.0
+const TRICERATOPS_TAIL_SWAY_AMPLITUDE := 0.01
 const TERRAIN_MESH_SEGMENTS := 256
 const TERRAIN_COLLISION_SEGMENTS := 192
 var player: CharacterBody3D
@@ -3014,8 +3015,8 @@ func _make_triceratops(pos: Vector3, size: float, yaw: float) -> void:
 	tail_instance.name = "TriceratopsTail"
 	if is_inside_tree():
 		var tail_sway := create_tween().set_loops()
-		tail_sway.tween_property(tail_pivot, "rotation:y", 0.085, 2.4).set_trans(Tween.TRANS_SINE)
-		tail_sway.tween_property(tail_pivot, "rotation:y", -0.085, 2.4).set_trans(Tween.TRANS_SINE)
+		tail_sway.tween_property(tail_pivot, "rotation:y", TRICERATOPS_TAIL_SWAY_AMPLITUDE, 2.4).set_trans(Tween.TRANS_SINE)
+		tail_sway.tween_property(tail_pivot, "rotation:y", -TRICERATOPS_TAIL_SWAY_AMPLITUDE, 2.4).set_trans(Tween.TRANS_SINE)
 	# The skull and frill share a small pivot so later motion reads as a living head,
 	# while the continuous loft removes the old stack of intersecting spheres.
 	var head_rig := Node3D.new()
