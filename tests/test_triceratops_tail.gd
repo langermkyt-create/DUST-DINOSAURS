@@ -32,15 +32,15 @@ func _initialize() -> void:
 	var tail_arrays := first_tail.mesh.surface_get_arrays(0)
 	var tail_vertices: PackedVector3Array = tail_arrays[Mesh.ARRAY_VERTEX]
 	var tail_indices: PackedInt32Array = tail_arrays[Mesh.ARRAY_INDEX]
-	if tail_vertices.size() != 242 or tail_indices.size() != 1440:
-		_fail(world, "High-resolution triceratops tail must retain 12 rings × 20 sides with indexed geometry.")
+	if tail_vertices.size() != 322 or tail_indices.size() != 1920:
+		_fail(world, "High-resolution triceratops tail must retain 16 rings × 20 sides with indexed geometry.")
 		return
 	if not _verify_embedded_root(world, first_body, first_pivot, first_tail):
 		return
 	if not _verify_embedded_root(world, second_body, second_pivot, second_tail):
 		return
 
-	print("Triceratops tail attachment regression passed: both scaled/yawed animals bury the open indexed tail root ring inside the pelvis and reuse one shared tail mesh.")
+	print("Triceratops tail attachment regression passed: both scaled/yawed animals bury the capped tail root inside the pelvis-root sleeve and reuse one shared tail mesh.")
 	world.free()
 	quit(0)
 
@@ -106,8 +106,8 @@ func _verify_embedded_root(world: Node3D, body: MeshInstance3D, pivot: Node3D, t
 		_fail(world, "Tail root cap must remain buried at least 0.18 m inside the rear body silhouette.")
 		return false
 
-	# The first tail ring that reaches the rear body plane must extend beyond the
-	# closed pelvis profile, leaving a visible overlap margin rather than a flush rim.
+	# The first tail ring that reaches the open pelvis-sleeve end must extend beyond
+	# its profile, so the animated tail fully occludes the sleeve boundary.
 	var body_rear_half_width := 0.0
 	var body_rear_min_y := INF
 	var body_rear_max_y := -INF
