@@ -32,8 +32,8 @@ func _initialize() -> void:
 				return
 		var root_extent := _max_radial_extent_at_height(vertices, 0.22)
 		var emergence_extent := _max_radial_extent_at_height(vertices, -0.02)
-		if root_extent > 0.23 or emergence_extent < root_extent + 0.05 or emergence_extent > 0.31:
-			_fail(world, "Triceratops limb roots must stay narrow inside the torso, then flare gradually below the body.")
+		if root_extent < 0.30 or root_extent > 0.39 or emergence_extent < root_extent - 0.02 or emergence_extent > 0.40:
+			_fail(world, "Triceratops limb roots must retain enough proximal volume to overlap the torso without an abrupt taper.")
 			return
 	var pivot := Node3D.new()
 	var hide := StandardMaterial3D.new()
