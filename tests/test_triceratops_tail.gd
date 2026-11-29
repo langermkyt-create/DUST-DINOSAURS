@@ -23,7 +23,7 @@ func _initialize() -> void:
 	if first_tail.mesh == null or first_tail.mesh != second_tail.mesh:
 		_fail(world, "Herd triceratops must reuse one cached tail mesh.")
 		return
-		if first_tail.material_override != first_body.material_override or second_tail.material_override != second_body.material_override:
+	if first_tail.material_override != first_body.material_override or second_tail.material_override != second_body.material_override:
 		_fail(world, "Each animal's body and tail must share one skin material to avoid a material boundary at the pelvis.")
 		return
 	if first_tail.material_override == second_tail.material_override:
