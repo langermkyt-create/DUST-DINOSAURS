@@ -32,8 +32,8 @@ func _initialize() -> void:
 	var tail_arrays := first_tail.mesh.surface_get_arrays(0)
 	var tail_vertices: PackedVector3Array = tail_arrays[Mesh.ARRAY_VERTEX]
 	var tail_indices: PackedInt32Array = tail_arrays[Mesh.ARRAY_INDEX]
-	if tail_vertices.size() != 322 or tail_indices.size() != 1920:
-		_fail(world, "High-resolution triceratops tail must retain 16 rings × 20 sides with indexed geometry.")
+	if tail_vertices.size() != 321 or tail_indices.size() != 1860:
+		_fail(world, "High-resolution triceratops tail must retain 16 rings × 20 sides with an open root and indexed geometry.")
 		return
 	if not _verify_embedded_root(world, first_body, first_pivot, first_tail):
 		return
@@ -95,8 +95,8 @@ func _verify_embedded_root(world: Node3D, body: MeshInstance3D, pivot: Node3D, t
 			if absf(root_point.z - nearest_ring_z) > 0.08:
 				_fail(world, "Tail-root cap plane must remain aligned with the sampled pelvis cross-section.")
 				return false
-	if root_point_count != 21 or not has_root_center:
-		_fail(world, "Buried tail root must retain its capped 20-vertex ring and center; the cap stays inside the pelvis to block the body rear plane from showing through the tail.")
+	if root_point_count != 20 or has_root_center:
+		_fail(world, "Tail root must remain an open 20-vertex ring with no planar center cap; the open pelvis sleeve encloses this ring.")
 		return false
 	if maximum_ellipse_ratio >= 0.92:
 		_fail(world, "Every tail root-cap vertex must remain inside the pelvis cross-section so the buried cap cannot protrude through the hide.")
@@ -139,6 +139,21 @@ func _verify_embedded_root(world: Node3D, body: MeshInstance3D, pivot: Node3D, t
 		return false
 	if tail_half_width < body_rear_half_width + 0.03 or tail_min_y > body_rear_min_y - 0.03 or tail_max_y < body_rear_max_y + 0.03:
 		_fail(world, "Tail/pelvis rear-plane margins (width, lower, upper) = " + str(tail_half_width - body_rear_half_width) + ", " + str(body_rear_min_y - tail_min_y) + ", " + str(tail_max_y - body_rear_max_y) + " m; each must be at least 0.03 m.")
+		return false
+
+	# The open tail ring must surround every vertex of the open body-sleeve end.
+	# Extent-only checks can miss a partially exposed corner at an oblique view.
+	var tail_ring_center_y := (tail_min_y + tail_max_y) * 0.5
+	var tail_ring_half_height := (tail_max_y - tail_min_y) * 0.5
+	var rear_ring_vertex_count := 0
+	var maximum_sleeve_coverage_ratio := 0.0
+	for vertex in body_vertices:
+		if absf(vertex.z - body_rear_z) <= 0.0001:
+			rear_ring_vertex_count += 1
+			var coverage_ratio := pow(vertex.x / tail_half_width, 2.0) + pow((vertex.y - tail_ring_center_y) / tail_ring_half_height, 2.0)
+			maximum_sleeve_coverage_ratio = maxf(maximum_sleeve_coverage_ratio, coverage_ratio)
+	if rear_ring_vertex_count != 28 or maximum_sleeve_coverage_ratio >= 0.92:
+		_fail(world, "The open tail ring must fully surround all 28 vertices of the open pelvis-sleeve end, including oblique-view corners.")
 		return false
 	return true
 
