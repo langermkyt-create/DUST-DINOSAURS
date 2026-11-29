@@ -2504,7 +2504,7 @@ func _make_tyrannosaur_leg_mesh() -> ArrayMesh:
 func _make_triceratops_body_mesh() -> ArrayMesh:
 	# One smoothly lofted shell carries the shoulder barrel through the pelvis
 	# and into a short tail-root sleeve. The sleeve stays open at its rear end;
-	# the capped, animated tail is buried inside it and occludes that boundary.
+	# the open-ended tail overlaps it, avoiding a buried planar root cap.
 	# Profiles are (longitudinal Z, center Y, half-width X, half-height Y).
 	var profiles: Array[Vector4] = [
 		Vector4(-1.85, 1.54, 0.42, 0.50),
@@ -2783,7 +2783,9 @@ func _make_tapered_tail_mesh(length: float, base_radius: float, upward_curve: fl
 func _cached_triceratops_tail_mesh() -> ArrayMesh:
 	# The three herd animals share one higher-resolution hide mesh; each keeps its own skin material.
 	if _triceratops_tail_mesh_cache == null:
-		_triceratops_tail_mesh_cache = _make_tapered_tail_mesh(2.85, 0.46, 0.02, 16, 20, 1.0, true)
+		# Keep the root ring open: the body sleeve is also open and extends past
+		# it, so the two surfaces overlap without an oblique planar cap seam.
+		_triceratops_tail_mesh_cache = _make_tapered_tail_mesh(2.85, 0.46, 0.02, 16, 20, 1.0, false)
 	return _triceratops_tail_mesh_cache
 
 func _add_frill_triangle(surface: SurfaceTool, tint: Color, a: Vector3, b: Vector3, c: Vector3) -> void:
@@ -3004,8 +3006,8 @@ func _make_triceratops(pos: Vector3, size: float, yaw: float) -> void:
 	# Long tapered tail with a continuous hide surface and gentle vertical sweep.
 	var tail_pivot := Node3D.new()
 	tail_pivot.name = "TriceratopsTailPivot"
-	# Bury the tail's capped root inside the actual rear body profile so the hide
-	# emerges from the pelvis instead of beginning behind the silhouette.
+	# Place the open tail root inside the actual rear-body sleeve. The body
+	# shell and tail overlap as open surfaces, with no planar cap at the joint.
 	tail_pivot.position = Vector3(0, 1.32, 1.50)
 	d.add_child(tail_pivot)
 	var tail_instance := _mesh(tail_pivot, _cached_triceratops_tail_mesh(), hide, Vector3.ZERO)
