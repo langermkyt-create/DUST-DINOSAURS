@@ -560,3 +560,19 @@ Corrective response on the same PR branch:
 - Retarget the fixed camera and route regression to the revised tail pivot at world Z -50.57.
 
 The open-root design is explicitly rejected; the new capped-root geometry and route have not yet run through Godot or Windows CI. Reinspect the next 40 s close-up before merge. No FPS gain is claimed. AAA remains not achieved.
+
+
+### 29 Nov visual correction — continuous pelvis-to-tail sleeve after #241
+
+Downloaded and inspected the #241 Windows preview (76.63 s, 1280×720, 30 FPS) and diagnostics. The route trace confirms `herd_close` at elapsed 52.01 s and `herd_tail_close` at 54.65 s. The capped-root render still showed a distinct vertical planar boundary at the pelvis/tail junction. The previous #241 capture did not include a dedicated tail still in the diagnostics bundle; the raw video was inspected around the tail waypoint. The visible boundary remains a blocker.
+
+The next correction changes the topology instead of moving a cap repeatedly:
+
+- Extend the triceratops body loft into a short 0.36 m tail-root sleeve ending at local Z 2.08.
+- Leave that sleeve's rear ring uncapped; the capped animated tail starts at local Z 1.50 inside the body and passes through the sleeve, so its outer surface covers the sleeve boundary.
+- Use a 16×20 tail mesh (322 unique vertices / 1,920 indices) with 0.46 m root radius, 0.02 upward curve and the same per-animal hide material.
+- Keep the body loft indexed and smooth. Its new topology budget is 1,037 unique vertices / 6,132 indices; the regression requires one uncapped 28-vertex rear ring.
+- Update the tail regression to verify the buried cap, body-ring containment and at least 0.03 m overlap at the sleeve end. Retarget the route to the actual local pivot Z 1.50 / Y 1.32.
+- The Windows workflow now checks all 18 route stops and captures `preview-herd-tail-close.png` separately from the head close-up.
+
+The capped-sleeve change, revised tests and new dedicated capture are committed to PR #18 but have not yet passed CI or been visually inspected. The previous #241 frame is not evidence that the new sleeve works. Keep PR open until the new 18-stop build passes and the dedicated tail frame is inspected.
