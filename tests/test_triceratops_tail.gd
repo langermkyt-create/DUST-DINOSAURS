@@ -23,6 +23,9 @@ func _initialize() -> void:
 	if first_tail.mesh == null or first_tail.mesh != second_tail.mesh:
 		_fail(world, "Herd triceratops must reuse one cached tail mesh.")
 		return
+		if first_tail.material_override != first_body.material_override or second_tail.material_override != second_body.material_override:
+		_fail(world, "Each animal's body and tail must share one skin material to avoid a material boundary at the pelvis.")
+		return
 	if first_tail.material_override == second_tail.material_override:
 		_fail(world, "Each animal must retain its own skin material while sharing only immutable tail geometry.")
 		return
@@ -90,21 +93,21 @@ func _verify_embedded_root(world: Node3D, body: MeshInstance3D, pivot: Node3D, t
 			var ellipse_ratio := pow(root_point.x / ring_half_width, 2.0) + pow((root_point.y - ring_center_y) / ring_half_height, 2.0)
 			maximum_ellipse_ratio = maxf(maximum_ellipse_ratio, ellipse_ratio)
 			if absf(root_point.z - nearest_ring_z) > 0.08:
-				_fail(world, "Tail cap plane must remain aligned with the sampled pelvis cross-section.")
+				_fail(world, "Open tail-root ring must remain aligned with the sampled pelvis cross-section.")
 				return false
 	if root_point_count != 20 or has_root_center:
 		_fail(world, "Tail root must be an open 20-vertex ring without an internal cap center; the pelvis closes it in the assembled animal.")
 		return false
 	if maximum_ellipse_ratio >= 0.92:
-		_fail(world, "Every tail root-cap vertex must remain inside the pelvis cross-section to prevent a visible gap.")
+		_fail(world, "Every tail root-ring vertex must remain inside the pelvis cross-section so the body closes the open root.")
 		return false
 	var body_rear_z := body.mesh.get_aabb().end.z
 	if body_rear_z - pivot.position.z < 0.18:
-		_fail(world, "Tail cap must remain buried at least 0.18 m inside the rear body silhouette.")
+		_fail(world, "Open tail root must remain buried at least 0.18 m inside the rear body silhouette.")
 		return false
 
-	# The first tail ring that reaches the rear body plane must cover the closed
-	# pelvis cap; otherwise the root can be buried yet still leave a visible rim.
+	# The first tail ring that reaches the rear body plane must extend beyond the
+	# closed pelvis profile, leaving a visible overlap margin rather than a flush rim.
 	var body_rear_half_width := 0.0
 	var body_rear_min_y := INF
 	var body_rear_max_y := -INF
