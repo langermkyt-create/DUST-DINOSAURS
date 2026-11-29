@@ -576,3 +576,16 @@ The next correction changes the topology instead of moving a cap repeatedly:
 - The Windows workflow now checks all 18 route stops and captures `preview-herd-tail-close.png` separately from the head close-up.
 
 The capped-sleeve change, revised tests and new dedicated capture are committed to PR #18 but have not yet passed CI or been visually inspected. The previous #241 frame is not evidence that the new sleeve works. Keep PR open until the new 18-stop build passes and the dedicated tail frame is inspected.
+
+
+## 2026-11-29 — remove the planar triceratops tail-root cap
+
+Reviewed the latest PR #18 head `b8f52a1bd65168a76c61360533ef14900deefb88`, its Godot validation/export #244 and Windows Build #247. Both workflows completed successfully on that exact head. Downloaded the matching Windows preview and diagnostics; the route completed all 18 stops in 74.8 seconds and produced `preview-herd-tail-close.png` at 1280×720. The dedicated still was inspected at full size and as a crop: a distinct vertical planar slab remains at the tail root. The prior test checked that the capped root was buried in the pelvis, but it did not model what the oblique camera actually sees through the open rear sleeve. The geometry is not visually accepted.
+
+Three corrective passes on the existing PR branch:
+
+1. **Render diagnosis:** matched the visible vertical plane to the capped tail root viewed obliquely from the west flank. The current body already has an uncapped rear sleeve extending to local Z 2.08; the tail begins at Z 1.50. The earlier failed open-root experiment had a capped body rear and is not the same topology. With both the body sleeve and tail root open, the surfaces can overlap without a planar disk.
+2. **Topology correction:** call the shared tapered-tail generator with `cap_base=false` only for the triceratops. The tyrannosaur and the generic tail test retain their capped roots. The triceratops tail therefore changes from 322 vertices / 1,920 indices to 321 vertices / 1,860 indices (16×20 side rings plus the tip cap). The open body sleeve remains unchanged and continues past the tail root.
+3. **Regression and evidence alignment:** update the triceratops attachment test to require exactly 20 open root-ring vertices and no root-center cap, retain root-ring containment within the pelvis cross-section, and test that every one of the 28 body-sleeve rear-ring vertices is enclosed by the tail ring at the sleeve end. Correct the stale 17-stop diagnostic text to 18 stops. No tolerance was relaxed.
+
+The new source/test changes have been committed to the same PR branch. Godot validation, Windows export and a fresh render are pending on the new head. The #247 image is evidence of the defect in the previous topology, not evidence for the correction. Keep PR #18 open until the new dedicated tail still is inspected. CI continues to use Mesa llvmpipe/OpenGL Compatibility; no target-GPU performance result is available. AAA remains not achieved.
