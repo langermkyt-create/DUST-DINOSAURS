@@ -7,7 +7,7 @@ func _initialize() -> void:
 	world_under_test.set_script(load("res://scripts/world.gd"))
 	var route: Array = world_under_test.call("_preview_route")
 	if route.size() != 18:
-		_fail("Preview route must preserve all 17 authored town, sandstone, interior, herd, and predator stops.")
+		_fail("Preview route must preserve all 18 authored town, sandstone, interior, herd, and predator stops.")
 		return
 
 	var waypoints: Dictionary = {}
