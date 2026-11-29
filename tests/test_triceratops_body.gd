@@ -33,7 +33,7 @@ func _initialize() -> void:
 			if absf(vertex.x) <= 0.0001 and absf(vertex.y - 1.32) <= 0.0001:
 				rear_center_count += 1
 	if rear_ring_count != 28 or rear_center_count != 0:
-		_fail(world, "Triceratops pelvis sleeve must end in one uncapped 28-vertex ring for the buried tail to occlude.")
+		_fail(world, "Triceratops body must end in one uncapped 28-vertex ring matching the tail root.")
 		return
 	for normal in normals:
 		if not normal.is_finite() or absf(normal.length() - 1.0) > 0.03:
