@@ -2783,7 +2783,7 @@ func _make_tapered_tail_mesh(length: float, base_radius: float, upward_curve: fl
 func _cached_triceratops_tail_mesh() -> ArrayMesh:
 	# The three herd animals share one higher-resolution hide mesh; each keeps its own skin material.
 	if _triceratops_tail_mesh_cache == null:
-		_triceratops_tail_mesh_cache = _make_tapered_tail_mesh(2.85, 0.47, 0.08, 12, 20, 1.0, false)
+		_triceratops_tail_mesh_cache = _make_tapered_tail_mesh(2.85, 0.50, 0.04, 12, 20, 1.0, true)
 	return _triceratops_tail_mesh_cache
 
 func _add_frill_triangle(surface: SurfaceTool, tint: Color, a: Vector3, b: Vector3, c: Vector3) -> void:
@@ -3006,7 +3006,7 @@ func _make_triceratops(pos: Vector3, size: float, yaw: float) -> void:
 	tail_pivot.name = "TriceratopsTailPivot"
 	# Bury the tail's capped root inside the actual rear body profile so the hide
 	# emerges from the pelvis instead of beginning behind the silhouette.
-	tail_pivot.position = Vector3(0, 1.32, 1.48)
+	tail_pivot.position = Vector3(0, 1.32, 1.43)
 	d.add_child(tail_pivot)
 	var tail_instance := _mesh(tail_pivot, _cached_triceratops_tail_mesh(), hide, Vector3.ZERO)
 	tail_instance.name = "TriceratopsTail"
@@ -3194,9 +3194,9 @@ func _preview_route() -> Array[Dictionary]:
 		},
 		{
 			"id": "herd_tail_close",
-			# Side-on evidence angle at the lead animal's actual tail root (local Z 1.48, Y 1.32).
+			# Side-on evidence angle at the lead animal's actual tail root (local Z 1.43, Y 1.32).
 			"position": Vector3(-37.0, _terrain_height(Vector2(-37.0, -50.5)) + 1.35, -50.5),
-			"target": Vector3(-31.0, _terrain_height(Vector2(-31.0, -52.0)) + 1.32, -50.52),
+			"target": Vector3(-31.0, _terrain_height(Vector2(-31.0, -52.0)) + 1.32, -50.57),
 			"duration": 1.0
 		},
 		{
