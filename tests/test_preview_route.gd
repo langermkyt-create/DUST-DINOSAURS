@@ -155,7 +155,7 @@ func _initialize() -> void:
 		return
 	var tail_close: Dictionary = waypoints["herd_tail_close"]
 	var expected_tail_root := Vector3(-31.0,
-		float(world_under_test.call("_terrain_height", Vector2(-31.0, -52.0))) + 1.32, -50.57)
+		float(world_under_test.call("_terrain_height", Vector2(-31.0, -52.0))) + 1.32, -50.50)
 	if tail_close["target"].distance_to(expected_tail_root) > 0.1:
 		_fail("Tail-root close-up must aim at the lead animal's authored pelvis/tail pivot, not the head or group center.")
 		return
