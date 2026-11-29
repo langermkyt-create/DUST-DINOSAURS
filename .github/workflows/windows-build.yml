@@ -208,7 +208,7 @@ jobs:
           capture_waypoint_frame "herd_tail_close" "preview-herd-tail-close.png"
           capture_waypoint_frame "tyrannosaur_vista" "preview-tyrannosaur.png"
           if ! grep -Fq "PREVIEW_ROUTE_COMPLETE:" game-runtime.log; then
-            echo "The complete 17-stop preview route did not emit its completion marker"
+            echo "The complete 18-stop preview route did not emit its completion marker"
             cat game-runtime.log
             exit 1
           fi
