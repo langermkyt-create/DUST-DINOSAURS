@@ -4,6 +4,11 @@ func _initialize() -> void:
 	var world := Node3D.new()
 	world.set_script(load("res://scripts/world.gd"))
 	world.call("_make_triceratops", Vector3.ZERO, 1.0, 0.0)
+	var constants: Dictionary = world.get_script().get_script_constant_map()
+	var sway_amplitude := float(constants.get("TRICERATOPS_TAIL_SWAY_AMPLITUDE", 1.0))
+	if sway_amplitude > 0.01 or 0.46 * sin(sway_amplitude) > 0.005:
+		_fail(world, "Triceratops tail-root motion must stay below 5 mm so the animated ring does not pull away from the pelvis sleeve.")
+		return
 	world.call("_make_triceratops", Vector3(18.0, 0.0, -18.0), 0.78, 0.45)
 
 	if world.get_child_count() != 2:
@@ -40,7 +45,7 @@ func _initialize() -> void:
 	if not _verify_embedded_root(world, second_body, second_pivot, second_tail):
 		return
 
-	print("Triceratops tail attachment regression passed: both scaled/yawed animals bury the capped tail root inside the pelvis-root sleeve and reuse one shared tail mesh.")
+	print("Triceratops tail attachment regression passed: both scaled/yawed animals keep an open root ring inside the pelvis sleeve, with bounded root motion and one shared tail mesh.")
 	world.free()
 	quit(0)
 
