@@ -2502,9 +2502,10 @@ func _make_tyrannosaur_leg_mesh() -> ArrayMesh:
 	return surface.commit()
 
 func _make_triceratops_body_mesh() -> ArrayMesh:
-	# One closed, smoothly lofted shell carries the shoulder barrel through the
-	# rib cage and pelvis. Profiles are (longitudinal Z, center Y, half-width X,
-	# half-height Y); the broadest volume sits behind the shoulder line.
+	# One smoothly lofted shell carries the shoulder barrel through the pelvis
+	# and into a short tail-root sleeve. The sleeve stays open at its rear end;
+	# the capped, animated tail is buried inside it and occludes that boundary.
+	# Profiles are (longitudinal Z, center Y, half-width X, half-height Y).
 	var profiles: Array[Vector4] = [
 		Vector4(-1.85, 1.54, 0.42, 0.50),
 		Vector4(-1.52, 1.55, 0.64, 0.67),
@@ -2513,7 +2514,9 @@ func _make_triceratops_body_mesh() -> ArrayMesh:
 		Vector4(0.30, 1.46, 0.96, 0.84),
 		Vector4(0.88, 1.41, 0.82, 0.74),
 		Vector4(1.38, 1.35, 0.60, 0.59),
-		Vector4(1.72, 1.32, 0.34, 0.37)
+		Vector4(1.72, 1.32, 0.34, 0.37),
+		Vector4(1.90, 1.32, 0.32, 0.34),
+		Vector4(2.08, 1.32, 0.28, 0.30)
 	]
 	var smooth_profiles: Array[Vector4] = []
 	for profile_index in range(profiles.size() - 1):
@@ -2550,17 +2553,14 @@ func _make_triceratops_body_mesh() -> ArrayMesh:
 			surface.add_vertex(next_ring_next)
 			surface.add_vertex(c)
 	var front := smooth_profiles[0]
-	var rear := smooth_profiles[smooth_profiles.size() - 1]
 	var front_center := Vector3(0.0, front.y, front.x)
-	var rear_center := Vector3(0.0, rear.y, rear.x)
 	for segment in range(segment_count):
 		var next_segment := (segment + 1) % segment_count
 		surface.add_vertex(front_center)
 		surface.add_vertex(rings[0][next_segment])
 		surface.add_vertex(rings[0][segment])
-		surface.add_vertex(rear_center)
-		surface.add_vertex(rings[rings.size() - 1][segment])
-		surface.add_vertex(rings[rings.size() - 1][next_segment])
+	# The rear ring is deliberately uncapped. The embedded tail sleeve continues
+	# through this opening, so no planar pelvis face can show through the joint.
 	# Weld coincident loft vertices before normal generation. The previous
 	# expanded triangle stream produced per-face normals and a hard shading
 	# break where the pelvis meets the separately animated tail.
@@ -2783,7 +2783,7 @@ func _make_tapered_tail_mesh(length: float, base_radius: float, upward_curve: fl
 func _cached_triceratops_tail_mesh() -> ArrayMesh:
 	# The three herd animals share one higher-resolution hide mesh; each keeps its own skin material.
 	if _triceratops_tail_mesh_cache == null:
-		_triceratops_tail_mesh_cache = _make_tapered_tail_mesh(2.85, 0.50, 0.04, 12, 20, 1.0, true)
+		_triceratops_tail_mesh_cache = _make_tapered_tail_mesh(2.85, 0.46, 0.02, 16, 20, 1.0, true)
 	return _triceratops_tail_mesh_cache
 
 func _add_frill_triangle(surface: SurfaceTool, tint: Color, a: Vector3, b: Vector3, c: Vector3) -> void:
@@ -3006,7 +3006,7 @@ func _make_triceratops(pos: Vector3, size: float, yaw: float) -> void:
 	tail_pivot.name = "TriceratopsTailPivot"
 	# Bury the tail's capped root inside the actual rear body profile so the hide
 	# emerges from the pelvis instead of beginning behind the silhouette.
-	tail_pivot.position = Vector3(0, 1.32, 1.43)
+	tail_pivot.position = Vector3(0, 1.32, 1.50)
 	d.add_child(tail_pivot)
 	var tail_instance := _mesh(tail_pivot, _cached_triceratops_tail_mesh(), hide, Vector3.ZERO)
 	tail_instance.name = "TriceratopsTail"
@@ -3194,9 +3194,9 @@ func _preview_route() -> Array[Dictionary]:
 		},
 		{
 			"id": "herd_tail_close",
-			# Side-on evidence angle at the lead animal's actual tail root (local Z 1.43, Y 1.32).
+			# Side-on evidence angle at the lead animal's actual tail root (local Z 1.50, Y 1.32).
 			"position": Vector3(-37.0, _terrain_height(Vector2(-37.0, -50.5)) + 1.35, -50.5),
-			"target": Vector3(-31.0, _terrain_height(Vector2(-31.0, -52.0)) + 1.32, -50.57),
+			"target": Vector3(-31.0, _terrain_height(Vector2(-31.0, -52.0)) + 1.32, -50.50),
 			"duration": 1.0
 		},
 		{
