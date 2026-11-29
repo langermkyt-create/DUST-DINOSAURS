@@ -2783,7 +2783,7 @@ func _make_tapered_tail_mesh(length: float, base_radius: float, upward_curve: fl
 func _cached_triceratops_tail_mesh() -> ArrayMesh:
 	# The three herd animals share one higher-resolution hide mesh; each keeps its own skin material.
 	if _triceratops_tail_mesh_cache == null:
-		_triceratops_tail_mesh_cache = _make_tapered_tail_mesh(2.85, 0.47, 0.16, 12, 20, 1.0, false)
+		_triceratops_tail_mesh_cache = _make_tapered_tail_mesh(2.85, 0.47, 0.08, 12, 20, 1.0, false)
 	return _triceratops_tail_mesh_cache
 
 func _add_frill_triangle(surface: SurfaceTool, tint: Color, a: Vector3, b: Vector3, c: Vector3) -> void:
