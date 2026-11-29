@@ -2518,7 +2518,7 @@ func _make_triceratops_body_mesh() -> ArrayMesh:
 		Vector4(0.88, 1.41, 0.82, 0.74),
 		Vector4(1.10, 1.38, 0.68, 0.66),
 		Vector4(1.28, 1.34, 0.55, 0.55),
-		Vector4(1.42, 1.32, 0.495, 0.495),
+		Vector4(1.42, 1.3172, 0.495, 0.495),
 		Vector4(1.50, 1.32, 0.46, 0.46)
 	]
 	var smooth_profiles: Array[Vector4] = []
