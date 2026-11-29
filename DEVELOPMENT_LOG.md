@@ -1,6 +1,6 @@
 # Development progress
 
-Last updated: 2026-11-17
+Last updated: 2026-11-29
 
 ## Quality target and evidence policy
 
@@ -613,3 +613,18 @@ Implementation:
 - Rewrite the attachment regression to require exact position matching and dot-product-normal agreement at all 28 boundary vertices, plus open root topology, shared immutable herd meshes, per-animal materials and bounded sway. Update the torso minimum-length assertion for the shorter, anatomically integrated body.
 
 The body/tail geometry and regression changes are committed to PR #18. Godot validation #253 and Windows Build #256 are running on the latest head; the earlier #251 validation was for the preceding code snapshot and is not final evidence. Inspect the new dedicated tail still before accepting the change. The latest screenshot is still pending. No FPS or AAA claim is made; target-GPU and independent whole-game evaluation remain blocked.
+
+
+## 2026-11-29 — tangent-matched tail root and tucked limb origins
+
+Reviewed current `main` (base SHA `2b544751c94ecbb444b94a1b557df96e5ae0aeab`), open PR #18, open issues (none), and the latest successful branch workflows #254 and #257 on head `c4d34d3101254032978b7b55f5a3ba386469abbd`. Downloaded the actual #257 diagnostics artifact (1280×720) and inspected `preview-herd-tail-close.png`. The tail and pelvis silhouettes are connected, but the close still contains a conspicuous angular panel at the hindquarter junction. The frame does not by itself prove whether all of that panel is from the tail boundary or the proximal hind-limb loft, so this pass addresses both measurable transitions rather than claiming the visual issue is closed.
+
+Three sequential development passes:
+
+1. **Tail tangent continuity:** the last body control ring before the shared boundary was too broad for the first tail segment's radial taper. Adjusted the final pre-boundary body profile to center Y 1.321064 and half-width/half-height 0.481635, retaining the shared 0.46 m endpoint ring. Analytically evaluated the actual Catmull–Rom final interval and first tail segment: body radial slope -0.215310 versus tail -0.215315; body centerline slope +0.017557 versus tail +0.017555. Added a mesh-derived regression that extracts the final two body rings and first two tail rings and checks both slope deltas (0.025 radial, 0.006 centerline) in addition to the existing exact boundary position/normal checks.
+2. **Hind/fore limb emergence:** the rendered still shows the upper limb roots projecting laterally as a fin-like panel. Narrowed the embedded top rings (front 0.18×0.20 m; hind 0.20×0.22 m), then let the next ring flare gradually (front 0.25×0.27 m; hind 0.27×0.29 m). Moved the four limb pivots from X ±0.78 to ±0.58 so the proximal attachment sits under the barrel rather than outside the torso silhouette. Distal limb profiles, toes, claws, sole-height solver and diagonal gait remain intact.
+3. **Regression coverage:** extended `tests/test_triceratops_tail.gd` with ring-derived radial/centerline tangent checks; extended `tests/test_triceratops_legs.gd` to enforce a narrow embedded root followed by a controlled flare; updated `tests/test_triceratops_gait.gd` to use and assert the revised ±0.58 m pivot line. These focused tests are already included in `.github/workflows/godot-validation.yml`, so no duplicate workflow step was added.
+
+Files changed in this pass: `scripts/world.gd`, `tests/test_triceratops_tail.gd`, `tests/test_triceratops_legs.gd`, `tests/test_triceratops_gait.gd`, and this log. A local Python calculation of the authored control-point derivatives passes both new numeric tolerances. The GitHub Actions runner is the only available Godot 4.4.1 runtime here; the current #254/#257 successes apply to the **previous** head `c4d34d3`, not these new edits. Fresh Godot validation, Windows x86_64 export, and a new `preview-herd-tail-close.png` are required before accepting the change. No new render has been inspected for this pass.
+
+AAA remains **not achieved**. The inspected frame still shows a stylized, low-poly dinosaur, broad procedural ground, sparse vegetation, simple materials and software rendering (Mesa llvmpipe/OpenGL Compatibility). No target-GPU performance result or independent whole-game art review exists. Next: verify the current PR head and new CI, inspect the next tail-root/hip still, then continue the broader desert/settlement/vegetation quality matrix.
