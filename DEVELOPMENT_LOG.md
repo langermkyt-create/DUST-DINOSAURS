@@ -546,3 +546,17 @@ Three sequential corrective passes on the existing PR branch:
 The current PR branch has new commits after the last successful CI head. The geometry and test changes have been source-checked, but the new Godot regressions, Windows export and updated close-up have **not yet run** on this latest head. Do not merge until both workflows pass and the new 54–55 s close-up is inspected. No FPS gain is claimed.
 
 AAA remains **not achieved**. The inspected capture still shows low-poly silhouettes, flat procedural surfaces, sparse ground cover and simple lighting; CI uses Mesa llvmpipe/OpenGL Compatibility, not a declared target GPU. Next: run the full Godot validation and Windows preview on the new head, inspect the tail seam, then continue with the highest-impact world-quality issue revealed by the fixed-scene matrix.
+
+
+### 29 Nov visual correction — open tail root rejected by the actual #239 render
+
+The fresh Windows Build #239 artifact on head `e9439999336cfd3bbf2dc51ae259b866dbd858e6` was downloaded and inspected at the 40 s herd close-up (1280×720, 30 FPS, 57.6 s total). The body-loft smoothing and reduced upward curve passed all geometry tests, but the rendered close-up exposed a clear vertical slab: with an open tail root, the closed rear body cap remained visible through the tail opening at the oblique camera angle. This is a real visual failure despite the open-root overlap test passing.
+
+Corrective response on the same PR branch:
+
+- Restore the triceratops tail's base cap; keep it fully buried inside the body rather than leaving a hollow opening. The tyrannosaur's default capped tail is unchanged.
+- Move the triceratops pivot deeper to local Z 1.43 / Y 1.32, increase the root radius to 0.50 m, and reduce upward curvature to 0.04 so the tail still covers the rear pelvis plane with the required 0.03 m margin.
+- Update the attachment regression to require the capped 12×20 tail (242 vertices / 1,440 indices), a buried cap center and ring, the same rear-plane overlap margin, and the 0.18 m minimum burial.
+- Retarget the fixed camera and route regression to the revised tail pivot at world Z -50.57.
+
+The open-root design is explicitly rejected; the new capped-root geometry and route have not yet run through Godot or Windows CI. Reinspect the next 40 s close-up before merge. No FPS gain is claimed. AAA remains not achieved.
