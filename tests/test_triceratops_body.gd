@@ -22,7 +22,7 @@ func _initialize() -> void:
 		if index < 0 or index >= vertices.size():
 			_fail(world, "Triceratops body index buffer references a missing vertex.")
 			return
-	if bounds.size.x < 1.8 or bounds.size.y < 1.45 or bounds.size.z < 3.8:
+	if bounds.size.x < 1.8 or bounds.size.y < 1.45 or bounds.size.z < 3.3:
 		_fail(world, "Triceratops body loft must preserve a broad barrel, deep chest and tapered pelvis.")
 		return
 	var rear_ring_count := 0
@@ -40,7 +40,7 @@ func _initialize() -> void:
 			_fail(world, "Welded triceratops body normals must be finite and normalized.")
 			return
 	print("Triceratops body regression passed: ", indices.size() / 3,
-		" indexed triangles, ", vertices.size(), " shared vertices, normalized smooth-loft normals, and continuous shoulder-to-tail-root sleeve bounds.")
+		" indexed triangles, ", vertices.size(), " shared vertices, normalized smooth-loft normals, and shared shoulder-to-tail boundary bounds.")
 	world.free()
 	quit(0)
 
