@@ -29,7 +29,7 @@ func _initialize() -> void:
 	var tail_arrays := first_tail.mesh.surface_get_arrays(0)
 	var tail_vertices: PackedVector3Array = tail_arrays[Mesh.ARRAY_VERTEX]
 	var tail_indices: PackedInt32Array = tail_arrays[Mesh.ARRAY_INDEX]
-	if tail_vertices.size() != 242 or tail_indices.size() != 1440:
+	if tail_vertices.size() != 241 or tail_indices.size() != 1380:
 		_fail(world, "High-resolution triceratops tail must retain 12 rings × 20 sides with indexed geometry.")
 		return
 	if not _verify_embedded_root(world, first_body, first_pivot, first_tail):
@@ -37,7 +37,7 @@ func _initialize() -> void:
 	if not _verify_embedded_root(world, second_body, second_pivot, second_tail):
 		return
 
-	print("Triceratops tail attachment regression passed: both scaled/yawed animals bury the indexed tail cap inside the pelvis and reuse one shared tail mesh.")
+	print("Triceratops tail attachment regression passed: both scaled/yawed animals bury the open indexed tail root ring inside the pelvis and reuse one shared tail mesh.")
 	world.free()
 	quit(0)
 
@@ -80,7 +80,10 @@ func _verify_embedded_root(world: Node3D, body: MeshInstance3D, pivot: Node3D, t
 
 	var root_point_count := 0
 	var maximum_ellipse_ratio := 0.0
+	var has_root_center := false
 	for vertex in tail_vertices:
+		if vertex.length_squared() < 0.000001:
+			has_root_center = true
 		if absf(vertex.z) <= 0.0001:
 			root_point_count += 1
 			var root_point := pivot.position + vertex
@@ -89,8 +92,8 @@ func _verify_embedded_root(world: Node3D, body: MeshInstance3D, pivot: Node3D, t
 			if absf(root_point.z - nearest_ring_z) > 0.08:
 				_fail(world, "Tail cap plane must remain aligned with the sampled pelvis cross-section.")
 				return false
-	if root_point_count < 20:
-		_fail(world, "Tail must retain a complete indexed root cap inside the pelvis.")
+	if root_point_count != 20 or has_root_center:
+		_fail(world, "Tail root must be an open 20-vertex ring without an internal cap center; the pelvis closes it in the assembled animal.")
 		return false
 	if maximum_ellipse_ratio >= 0.92:
 		_fail(world, "Every tail root-cap vertex must remain inside the pelvis cross-section to prevent a visible gap.")
@@ -131,8 +134,8 @@ func _verify_embedded_root(world: Node3D, body: MeshInstance3D, pivot: Node3D, t
 	if nearest_tail_delta > 0.04 or tail_ring_count < 20:
 		_fail(world, "A complete tapered-tail ring must cross the rear pelvis cap plane.")
 		return false
-	if tail_half_width < body_rear_half_width - 0.02 or tail_min_y > body_rear_min_y + 0.02 or tail_max_y < body_rear_max_y - 0.02:
-		_fail(world, "The tail's first rear-plane ring must cover the pelvis cap in width and height to hide the attachment seam.")
+	if tail_half_width < body_rear_half_width + 0.03 or tail_min_y > body_rear_min_y - 0.03 or tail_max_y < body_rear_max_y + 0.03:
+		_fail(world, "The tail's first rear-plane ring must overlap the pelvis cap by at least 0.03 m in width and height.")
 		return false
 	return true
 
