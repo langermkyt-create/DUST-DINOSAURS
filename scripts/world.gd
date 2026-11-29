@@ -2561,6 +2561,10 @@ func _make_triceratops_body_mesh() -> ArrayMesh:
 		surface.add_vertex(rear_center)
 		surface.add_vertex(rings[rings.size() - 1][segment])
 		surface.add_vertex(rings[rings.size() - 1][next_segment])
+	# Weld coincident loft vertices before normal generation. The previous
+	# expanded triangle stream produced per-face normals and a hard shading
+	# break where the pelvis meets the separately animated tail.
+	surface.index()
 	surface.generate_normals()
 	return surface.commit()
 
