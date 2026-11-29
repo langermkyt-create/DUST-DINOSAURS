@@ -598,3 +598,18 @@ Inspected the fresh Windows Build #250 diagnostics for head `d23ae7211bdbfc30073
 A third corrective pass targets the remaining likely contributor: the animated tail pivot was yawing by ±0.085 rad at its root, moving the 0.46 m ring by as much as roughly 39 mm relative to the stationary pelvis sleeve. Reduce the authored triceratops root sway to ±0.01 rad (maximum ring displacement about 4.6 mm) while retaining the slow tail-tip motion. Add a regression bound that rejects root sway above 0.01 rad or a 5 mm root displacement. Correct the success diagnostic to say the root is open, not capped.
 
 The new sway bound and diagnostic change are committed after the #250 capture; they have not yet passed CI or been rendered. This is a testable hypothesis, not a confirmed fix. If the next dedicated still still shows a clear seam, the next step is to align the body sleeve end and tail root as one shared 28-sided boundary with matched normals, rather than continue adjusting cap or pivot offsets. Keep PR #18 open. No target-GPU performance or AAA claim.
+
+
+### 29 Nov — shared open-ring boundary after the #252 sway experiment
+
+Inspected the #252 Windows Build still from head `00eee5ffbd2e104c847fb431decd9c63fed3f07d`. The tail-root seam remained visible even after opening the root and reducing yaw sway to ±0.01 rad. The open-root and low-sway experiments are therefore both insufficient on their own. The latest change replaces the intersecting sleeve with an edge-connected body/tail boundary.
+
+Implementation:
+
+- End the body loft at local Z 1.50, Y 1.32, half-width/half-height 0.46 m. The final body profile's radius derivative is matched to the tail taper (approximately -0.218 m per metre); its centerline tangent is also matched to the tail's small upward curve.
+- Build the triceratops tail with 16 rings × 28 sides, a 0.46 m root radius, zero root rib and no base cap. Its first 28 vertices exactly coincide with the body's final 28 open-ring vertices after the tail pivot transform.
+- Build/cache the body and tail mesh pair once for the herd. Average the two generated normals at each of the 28 shared boundary positions and write the same normal into both meshes. Per-animal hide materials remain separate.
+- Keep tail sway at ±0.005 rad (about 2.3 mm maximum root-ring displacement) to preserve the shared edge while retaining a small tip motion.
+- Rewrite the attachment regression to require exact position matching and dot-product-normal agreement at all 28 boundary vertices, plus open root topology, shared immutable herd meshes, per-animal materials and bounded sway. Update the torso minimum-length assertion for the shorter, anatomically integrated body.
+
+The body/tail geometry and regression changes are committed to PR #18. Godot validation #253 and Windows Build #256 are running on the latest head; the earlier #251 validation was for the preceding code snapshot and is not final evidence. Inspect the new dedicated tail still before accepting the change. The latest screenshot is still pending. No FPS or AAA claim is made; target-GPU and independent whole-game evaluation remain blocked.
