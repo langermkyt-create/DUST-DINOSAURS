@@ -628,3 +628,18 @@ Three sequential development passes:
 Files changed in this pass: `scripts/world.gd`, `tests/test_triceratops_tail.gd`, `tests/test_triceratops_legs.gd`, `tests/test_triceratops_gait.gd`, and this log. A local Python calculation of the authored control-point derivatives passes both new numeric tolerances. The GitHub Actions runner is the only available Godot 4.4.1 runtime here; the current #254/#257 successes apply to the **previous** head `c4d34d3`, not these new edits. Fresh Godot validation, Windows x86_64 export, and a new `preview-herd-tail-close.png` are required before accepting the change. No new render has been inspected for this pass.
 
 AAA remains **not achieved**. The inspected frame still shows a stylized, low-poly dinosaur, broad procedural ground, sparse vegetation, simple materials and software rendering (Mesa llvmpipe/OpenGL Compatibility). No target-GPU performance result or independent whole-game art review exists. Next: verify the current PR head and new CI, inspect the next tail-root/hip still, then continue the broader desert/settlement/vegetation quality matrix.
+
+
+### 29 Nov visual rejection — undersized limb roots in Windows Build #262
+
+Downloaded the #262 diagnostics artifact for the exact tested head `6a935b9702189550b121b3056b141a31b8a4f1da` and inspected its actual `preview-herd-tail-close.png` at 1280×720. The narrowed roots and inward-shifted pivots made the legs read as disconnected stumps, with visible dark gaps at the torso junction. The experiment is rejected; passing mesh-boundary tests did not predict the rendered attachment.
+
+Corrective rollback on the same PR branch:
+
+- Restore the established ±0.78 m limb pivot line and original fore/hind proximal radii. Keep the existing distal lofts, toes, claws, terrain-contact solver and diagonal gait.
+- Replace the overly restrictive "narrow root" assertion with a minimum/maximum proximal radial-extent guard (0.30–0.39 m) and a bounded change into the next ring, so a future optimization cannot silently recreate the detached-stump result.
+- Keep the independent pelvis/tail tangent adjustment and mesh-derived tangent regression from the preceding pass; the #262 render used those changes, but because its limb-root experiment was rejected, a fresh post-rollback render is still required to evaluate the tail and hip together.
+
+The #259 Godot validation and #262 Windows Build both succeeded on the pre-rollback head `6a935b9`; they do **not** validate the rollback commits below. New CI and a fresh fixed-route capture are required on the current branch head. The image is evidence of the failed narrow-root experiment, not evidence for the rollback.
+
+No AAA claim. The animal still has simplified procedural forms and obvious low-poly proportions; target-GPU performance and independent whole-game visual review remain unverified.
