@@ -3,7 +3,8 @@ const PlayerScript = preload("res://scripts/player.gd")
 const PREVIEW_TWEEN_SPEED_SCALE := 3.5
 const PREVIEW_WAYPOINT_HOLD_SECONDS := 0.35
 const PREVIEW_CAMERA_FOV := 56.0
-const TRICERATOPS_TAIL_SWAY_AMPLITUDE := 0.01
+const TRICERATOPS_TAIL_SWAY_AMPLITUDE := 0.005
+const TRICERATOPS_TAIL_ROOT_POSITION := Vector3(0.0, 1.32, 1.50)
 const TERRAIN_MESH_SEGMENTS := 256
 const TERRAIN_COLLISION_SEGMENTS := 192
 var player: CharacterBody3D
@@ -12,6 +13,7 @@ var preview_started_at_msec: int = 0
 var _weathered_wood_shader: Shader
 var _roof_shingle_material: StandardMaterial3D
 var _rock_material: ShaderMaterial
+var _triceratops_body_mesh_cache: ArrayMesh
 var _triceratops_tail_mesh_cache: ArrayMesh
 func _ready() -> void:
 	_build_atmosphere()
@@ -2504,8 +2506,8 @@ func _make_tyrannosaur_leg_mesh() -> ArrayMesh:
 
 func _make_triceratops_body_mesh() -> ArrayMesh:
 	# One smoothly lofted shell carries the shoulder barrel through the pelvis
-	# and into a short tail-root sleeve. The sleeve stays open at its rear end;
-	# the open-ended tail overlaps it, avoiding a buried planar root cap.
+	# and terminates at the same open 28-sided boundary as the tail root.
+	# The two surfaces share positions and averaged normals at that boundary.
 	# Profiles are (longitudinal Z, center Y, half-width X, half-height Y).
 	var profiles: Array[Vector4] = [
 		Vector4(-1.85, 1.54, 0.42, 0.50),
@@ -2514,10 +2516,10 @@ func _make_triceratops_body_mesh() -> ArrayMesh:
 		Vector4(-0.40, 1.49, 0.93, 0.84),
 		Vector4(0.30, 1.46, 0.96, 0.84),
 		Vector4(0.88, 1.41, 0.82, 0.74),
-		Vector4(1.38, 1.35, 0.60, 0.59),
-		Vector4(1.72, 1.32, 0.34, 0.37),
-		Vector4(1.90, 1.32, 0.32, 0.34),
-		Vector4(2.08, 1.32, 0.28, 0.30)
+		Vector4(1.10, 1.38, 0.68, 0.66),
+		Vector4(1.28, 1.34, 0.55, 0.55),
+		Vector4(1.42, 1.32, 0.495, 0.495),
+		Vector4(1.50, 1.32, 0.46, 0.46)
 	]
 	var smooth_profiles: Array[Vector4] = []
 	for profile_index in range(profiles.size() - 1):
@@ -2734,7 +2736,7 @@ func _build_tyrannosaur(pos: Vector3, size: float) -> void:
 		var gait := create_tween().set_loops()
 		gait.tween_property(leg, "rotation:x", 0.12 if side < 0.0 else -0.12, 1.1).set_trans(Tween.TRANS_SINE)
 		gait.tween_property(leg, "rotation:x", -0.12 if side < 0.0 else 0.12, 1.1).set_trans(Tween.TRANS_SINE)
-func _make_tapered_tail_mesh(length: float, base_radius: float, upward_curve: float, ring_count: int = 9, segment_count: int = 16, vertical_ratio: float = 0.78, cap_base: bool = true) -> ArrayMesh:
+func _make_tapered_tail_mesh(length: float, base_radius: float, upward_curve: float, ring_count: int = 9, segment_count: int = 16, vertical_ratio: float = 0.78, cap_base: bool = true, root_rib_strength: float = 0.025) -> ArrayMesh:
 	# A single continuous, ring-built tail avoids the blunt cylinder seam and keeps
 	# the silhouette tapered from the pelvis to the flexible tip.
 	var surface := SurfaceTool.new()
@@ -2749,7 +2751,7 @@ func _make_tapered_tail_mesh(length: float, base_radius: float, upward_curve: fl
 		var ring := PackedVector3Array()
 		for segment in range(segment_count):
 			var angle := TAU * float(segment) / float(segment_count)
-			var rib := 1.0 + 0.025 * cos(angle * 8.0)
+			var rib := 1.0 + (root_rib_strength if ring_index == 0 else 0.025) * cos(angle * 8.0)
 			ring.append(center + Vector3(cos(angle) * radius * rib,
 				sin(angle) * radius * vertical_ratio * rib, 0.0))
 		rings.append(ring)
@@ -2781,13 +2783,56 @@ func _make_tapered_tail_mesh(length: float, base_radius: float, upward_curve: fl
 	surface.generate_normals()
 	return surface.commit()
 
-func _cached_triceratops_tail_mesh() -> ArrayMesh:
-	# The three herd animals share one higher-resolution hide mesh; each keeps its own skin material.
-	if _triceratops_tail_mesh_cache == null:
-		# Keep the root ring open: the body sleeve is also open and extends past
-		# it, so the two surfaces overlap without an oblique planar cap seam.
-		_triceratops_tail_mesh_cache = _make_tapered_tail_mesh(2.85, 0.46, 0.02, 16, 20, 1.0, false)
-	return _triceratops_tail_mesh_cache
+func _cached_triceratops_mesh_pair() -> Array:
+	# The herd shares immutable body/tail geometry. Both open 28-sided boundary
+	# rings coincide exactly; average their normals once before assigning skins.
+	if _triceratops_body_mesh_cache == null or _triceratops_tail_mesh_cache == null:
+		var body_mesh := _make_triceratops_body_mesh()
+		var tail_mesh := _make_tapered_tail_mesh(2.85, 0.46, 0.02, 16, 28, 1.0, false, 0.0)
+		var smoothed_pair := _smooth_triceratops_body_tail_boundary(body_mesh, tail_mesh)
+		_triceratops_body_mesh_cache = smoothed_pair[0] as ArrayMesh
+		_triceratops_tail_mesh_cache = smoothed_pair[1] as ArrayMesh
+	return [_triceratops_body_mesh_cache, _triceratops_tail_mesh_cache]
+
+
+func _smooth_triceratops_body_tail_boundary(body_mesh: ArrayMesh, tail_mesh: ArrayMesh) -> Array:
+	var body_arrays := body_mesh.surface_get_arrays(0)
+	var tail_arrays := tail_mesh.surface_get_arrays(0)
+	var body_vertices: PackedVector3Array = body_arrays[Mesh.ARRAY_VERTEX]
+	var body_normals: PackedVector3Array = body_arrays[Mesh.ARRAY_NORMAL]
+	var tail_vertices: PackedVector3Array = tail_arrays[Mesh.ARRAY_VERTEX]
+	var tail_normals: PackedVector3Array = tail_arrays[Mesh.ARRAY_NORMAL]
+	var matched_vertices := 0
+	for tail_index in range(tail_vertices.size()):
+		var tail_vertex: Vector3 = tail_vertices[tail_index]
+		if absf(tail_vertex.z) > 0.0001:
+			continue
+		var body_target := tail_vertex + TRICERATOPS_TAIL_ROOT_POSITION
+		var body_match := -1
+		for body_index in range(body_vertices.size()):
+			if body_vertices[body_index].distance_squared_to(body_target) <= 0.00000001:
+				body_match = body_index
+				break
+		if body_match < 0:
+			push_error("Triceratops body/tail boundary vertices do not coincide.")
+			return [body_mesh, tail_mesh]
+		var blended_normal := body_normals[body_match] + tail_normals[tail_index]
+		if blended_normal.length_squared() <= 0.000001:
+			blended_normal = body_normals[body_match]
+		blended_normal = blended_normal.normalized()
+		body_normals[body_match] = blended_normal
+		tail_normals[tail_index] = blended_normal
+		matched_vertices += 1
+	if matched_vertices != 28:
+		push_error("Triceratops body/tail boundary must match all 28 open-ring vertices.")
+		return [body_mesh, tail_mesh]
+	body_arrays[Mesh.ARRAY_NORMAL] = body_normals
+	tail_arrays[Mesh.ARRAY_NORMAL] = tail_normals
+	var smoothed_body := ArrayMesh.new()
+	smoothed_body.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, body_arrays)
+	var smoothed_tail := ArrayMesh.new()
+	smoothed_tail.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, tail_arrays)
+	return [smoothed_body, smoothed_tail]
 
 func _add_frill_triangle(surface: SurfaceTool, tint: Color, a: Vector3, b: Vector3, c: Vector3) -> void:
 	surface.set_color(tint)
@@ -3001,7 +3046,8 @@ func _make_triceratops(pos: Vector3, size: float, yaw: float) -> void:
 
 	# A single loft replaces the old capsule, shoulder sphere, hip sphere and
 	# belly primitive, removing the visible seams between major body masses.
-	var body_shell := _mesh(d, _make_triceratops_body_mesh(), hide, Vector3.ZERO)
+	var shared_meshes := _cached_triceratops_mesh_pair()
+	var body_shell := _mesh(d, shared_meshes[0] as ArrayMesh, hide, Vector3.ZERO)
 	body_shell.name = "TriceratopsBody"
 
 	# Long tapered tail with a continuous hide surface and gentle vertical sweep.
@@ -3009,9 +3055,9 @@ func _make_triceratops(pos: Vector3, size: float, yaw: float) -> void:
 	tail_pivot.name = "TriceratopsTailPivot"
 	# Place the open tail root inside the actual rear-body sleeve. The body
 	# shell and tail overlap as open surfaces, with no planar cap at the joint.
-	tail_pivot.position = Vector3(0, 1.32, 1.50)
+	tail_pivot.position = TRICERATOPS_TAIL_ROOT_POSITION
 	d.add_child(tail_pivot)
-	var tail_instance := _mesh(tail_pivot, _cached_triceratops_tail_mesh(), hide, Vector3.ZERO)
+	var tail_instance := _mesh(tail_pivot, shared_meshes[1] as ArrayMesh, hide, Vector3.ZERO)
 	tail_instance.name = "TriceratopsTail"
 	if is_inside_tree():
 		var tail_sway := create_tween().set_loops()
