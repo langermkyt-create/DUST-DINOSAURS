@@ -49,6 +49,8 @@ func _initialize() -> void:
 		return
 	if not _verify_shared_boundary(world, second_body, second_pivot, second_tail):
 		return
+	if not _verify_root_tangent_continuity(world, first_body, first_tail):
+		return
 
 	print("Triceratops tail boundary regression passed: both scaled/yawed animals share an exact 28-vertex open boundary with matched normals, bounded sway and per-animal hide materials.")
 	world.free()
@@ -103,6 +105,72 @@ func _verify_shared_boundary(world: Node3D, body: MeshInstance3D, pivot: Node3D,
 		_fail(world, "The tail must terminate in exactly 28 open boundary vertices.")
 		return false
 	return true
+
+
+func _verify_root_tangent_continuity(world: Node3D, body: MeshInstance3D, tail: MeshInstance3D) -> bool:
+	var body_vertices: PackedVector3Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var tail_vertices: PackedVector3Array = tail.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var body_levels := _unique_ring_levels(body_vertices)
+	var tail_levels := _unique_ring_levels(tail_vertices)
+	if body_levels.size() < 2 or tail_levels.size() < 2:
+		_fail(world, "Body and tail must expose enough longitudinal rings to measure their root tangents.")
+		return false
+	var body_previous := _ring_profile(body_vertices, body_levels[body_levels.size() - 2])
+	var body_end := _ring_profile(body_vertices, body_levels[body_levels.size() - 1])
+	var tail_root := _ring_profile(tail_vertices, tail_levels[0])
+	var tail_next := _ring_profile(tail_vertices, tail_levels[1])
+	for profile in [body_previous, body_end, tail_root, tail_next]:
+		if profile.is_empty():
+			_fail(world, "Each measured body/tail boundary ring must contain exactly 28 unique vertices.")
+			return false
+	var body_dz: float = body_end["z"] - body_previous["z"]
+	var tail_dz: float = tail_next["z"] - tail_root["z"]
+	if body_dz <= 0.0 or tail_dz <= 0.0:
+		_fail(world, "Body and tail root rings must advance along the same positive longitudinal axis.")
+		return false
+	var body_radius_slope: float = (body_end["radius"] - body_previous["radius"]) / body_dz
+	var tail_radius_slope: float = (tail_next["radius"] - tail_root["radius"]) / tail_dz
+	var body_center_slope: float = (body_end["center_y"] - body_previous["center_y"]) / body_dz
+	var tail_center_slope: float = (tail_next["center_y"] - tail_root["center_y"]) / tail_dz
+	if absf(body_radius_slope - tail_radius_slope) > 0.025:
+		_fail(world, "Pelvis and tail radial taper derivatives must match at the shared root; measured slopes: %.4f vs %.4f." % [body_radius_slope, tail_radius_slope])
+		return false
+	if absf(body_center_slope - tail_center_slope) > 0.006:
+		_fail(world, "Pelvis and tail centerline derivatives must match at the shared root; measured slopes: %.4f vs %.4f." % [body_center_slope, tail_center_slope])
+		return false
+	return true
+
+
+func _unique_ring_levels(vertices: PackedVector3Array) -> Array[float]:
+	var levels: Array[float] = []
+	for vertex in vertices:
+		var found := false
+		for level in levels:
+			if absf(level - vertex.z) < 0.00001:
+				found = true
+				break
+		if not found:
+			levels.append(vertex.z)
+	levels.sort()
+	return levels
+
+
+func _ring_profile(vertices: PackedVector3Array, ring_z: float) -> Dictionary:
+	var ring: Array[Vector3] = []
+	for vertex in vertices:
+		if absf(vertex.z - ring_z) <= 0.0001:
+			ring.append(vertex)
+	if ring.size() != 28:
+		return {}
+	var center_y := 0.0
+	for vertex in ring:
+		center_y += vertex.y
+	center_y /= float(ring.size())
+	var radius := 0.0
+	for vertex in ring:
+		radius += Vector2(vertex.x, vertex.y - center_y).length()
+	radius /= float(ring.size())
+	return {"z": ring_z, "center_y": center_y, "radius": radius}
 
 
 func _fail(world: Node3D, message: String) -> void:
