@@ -30,6 +30,11 @@ func _initialize() -> void:
 			if not normal.is_finite() or normal.length() < 0.9:
 				_fail(world, "Triceratops leg loft contains invalid or degenerate normals.")
 				return
+		var root_extent := _max_radial_extent_at_height(vertices, 0.22)
+		var emergence_extent := _max_radial_extent_at_height(vertices, -0.02)
+		if root_extent > 0.23 or emergence_extent < root_extent + 0.05 or emergence_extent > 0.31:
+			_fail(world, "Triceratops limb roots must stay narrow inside the torso, then flare gradually below the body.")
+			return
 	var pivot := Node3D.new()
 	var hide := StandardMaterial3D.new()
 	var horn := StandardMaterial3D.new()
@@ -56,6 +61,14 @@ func _initialize() -> void:
 	pivot.free()
 	world.free()
 	quit(0)
+
+func _max_radial_extent_at_height(vertices: PackedVector3Array, height: float) -> float:
+	var extent := 0.0
+	for vertex in vertices:
+		if absf(vertex.y - height) <= 0.0001:
+			extent = maxf(extent, Vector2(vertex.x, vertex.z).length())
+	return extent
+
 
 func _fail(world: Node3D, message: String) -> void:
 	if is_instance_valid(world):
