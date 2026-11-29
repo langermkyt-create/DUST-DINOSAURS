@@ -2562,11 +2562,9 @@ func _make_triceratops_body_mesh() -> ArrayMesh:
 		surface.add_vertex(front_center)
 		surface.add_vertex(rings[0][next_segment])
 		surface.add_vertex(rings[0][segment])
-	# The rear ring is deliberately uncapped. The embedded tail sleeve continues
-	# through this opening, so no planar pelvis face can show through the joint.
-	# Weld coincident loft vertices before normal generation. The previous
-	# expanded triangle stream produced per-face normals and a hard shading
-	# break where the pelvis meets the separately animated tail.
+	# The rear ring is deliberately uncapped and meets the open tail root at
+	# the same 28 positions. Boundary normals are averaged with the tail mesh
+	# once in _cached_triceratops_mesh_pair() to avoid an intersection crease.
 	surface.index()
 	surface.generate_normals()
 	return surface.commit()
@@ -3053,8 +3051,8 @@ func _make_triceratops(pos: Vector3, size: float, yaw: float) -> void:
 	# Long tapered tail with a continuous hide surface and gentle vertical sweep.
 	var tail_pivot := Node3D.new()
 	tail_pivot.name = "TriceratopsTailPivot"
-	# Place the open tail root inside the actual rear-body sleeve. The body
-	# shell and tail overlap as open surfaces, with no planar cap at the joint.
+	# Align the open tail root with the body's final ring. Their positions and
+	# averaged normals form one shared boundary; sway is kept below 2.5 mm.
 	tail_pivot.position = TRICERATOPS_TAIL_ROOT_POSITION
 	d.add_child(tail_pivot)
 	var tail_instance := _mesh(tail_pivot, shared_meshes[1] as ArrayMesh, hide, Vector3.ZERO)
