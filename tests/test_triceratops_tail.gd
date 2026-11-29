@@ -32,7 +32,7 @@ func _initialize() -> void:
 	var tail_arrays := first_tail.mesh.surface_get_arrays(0)
 	var tail_vertices: PackedVector3Array = tail_arrays[Mesh.ARRAY_VERTEX]
 	var tail_indices: PackedInt32Array = tail_arrays[Mesh.ARRAY_INDEX]
-	if tail_vertices.size() != 241 or tail_indices.size() != 1380:
+	if tail_vertices.size() != 242 or tail_indices.size() != 1440:
 		_fail(world, "High-resolution triceratops tail must retain 12 rings × 20 sides with indexed geometry.")
 		return
 	if not _verify_embedded_root(world, first_body, first_pivot, first_tail):
@@ -93,17 +93,17 @@ func _verify_embedded_root(world: Node3D, body: MeshInstance3D, pivot: Node3D, t
 			var ellipse_ratio := pow(root_point.x / ring_half_width, 2.0) + pow((root_point.y - ring_center_y) / ring_half_height, 2.0)
 			maximum_ellipse_ratio = maxf(maximum_ellipse_ratio, ellipse_ratio)
 			if absf(root_point.z - nearest_ring_z) > 0.08:
-				_fail(world, "Open tail-root ring must remain aligned with the sampled pelvis cross-section.")
+				_fail(world, "Tail-root cap plane must remain aligned with the sampled pelvis cross-section.")
 				return false
-	if root_point_count != 20 or has_root_center:
-		_fail(world, "Tail root must be an open 20-vertex ring without an internal cap center; the pelvis closes it in the assembled animal.")
+	if root_point_count != 21 or not has_root_center:
+		_fail(world, "Buried tail root must retain its capped 20-vertex ring and center; the cap stays inside the pelvis to block the body rear plane from showing through the tail.")
 		return false
 	if maximum_ellipse_ratio >= 0.92:
-		_fail(world, "Every tail root-ring vertex must remain inside the pelvis cross-section so the body closes the open root.")
+		_fail(world, "Every tail root-cap vertex must remain inside the pelvis cross-section so the buried cap cannot protrude through the hide.")
 		return false
 	var body_rear_z := body.mesh.get_aabb().end.z
 	if body_rear_z - pivot.position.z < 0.18:
-		_fail(world, "Open tail root must remain buried at least 0.18 m inside the rear body silhouette.")
+		_fail(world, "Tail root cap must remain buried at least 0.18 m inside the rear body silhouette.")
 		return false
 
 	# The first tail ring that reaches the rear body plane must extend beyond the
