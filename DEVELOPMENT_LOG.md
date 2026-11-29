@@ -589,3 +589,12 @@ Three corrective passes on the existing PR branch:
 3. **Regression and evidence alignment:** update the triceratops attachment test to require exactly 20 open root-ring vertices and no root-center cap, retain root-ring containment within the pelvis cross-section, and test that every one of the 28 body-sleeve rear-ring vertices is enclosed by the tail ring at the sleeve end. Correct the stale 17-stop diagnostic text to 18 stops. No tolerance was relaxed.
 
 The new source/test changes have been committed to the same PR branch. Godot validation, Windows export and a fresh render are pending on the new head. The #247 image is evidence of the defect in the previous topology, not evidence for the correction. Keep PR #18 open until the new dedicated tail still is inspected. CI continues to use Mesa llvmpipe/OpenGL Compatibility; no target-GPU performance result is available. AAA remains not achieved.
+
+
+### 29 Nov follow-up — open root alone did not remove the visible junction
+
+Inspected the fresh Windows Build #250 diagnostics for head `d23ae7211bdbfc30073c37342b76674d13d68513`. The 18-stop route completed in 55.84 seconds; Windows x86_64 export and artifact uploads succeeded. The new `preview-herd-tail-close.png` still shows a vertical shading/geometry boundary at the pelvis-to-tail transition. The open-root topology removed the planar root disk, but it did **not** make the visible junction seamless. This correction is therefore not accepted as a final visual fix.
+
+A third corrective pass targets the remaining likely contributor: the animated tail pivot was yawing by ±0.085 rad at its root, moving the 0.46 m ring by as much as roughly 39 mm relative to the stationary pelvis sleeve. Reduce the authored triceratops root sway to ±0.01 rad (maximum ring displacement about 4.6 mm) while retaining the slow tail-tip motion. Add a regression bound that rejects root sway above 0.01 rad or a 5 mm root displacement. Correct the success diagnostic to say the root is open, not capped.
+
+The new sway bound and diagnostic change are committed after the #250 capture; they have not yet passed CI or been rendered. This is a testable hypothesis, not a confirmed fix. If the next dedicated still still shows a clear seam, the next step is to align the body sleeve end and tail root as one shared 28-sided boundary with matched normals, rather than continue adjusting cap or pivot offsets. Keep PR #18 open. No target-GPU performance or AAA claim.
