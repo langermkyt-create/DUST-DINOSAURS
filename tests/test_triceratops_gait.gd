@@ -3,10 +3,10 @@ extends SceneTree
 func _initialize() -> void:
 	var world := Node3D.new()
 	world.set_script(load("res://scripts/world.gd"))
-	var front_left: float = world.call("_triceratops_gait_direction", -0.78, -0.86)
-	var rear_right: float = world.call("_triceratops_gait_direction", 0.78, 0.98)
-	var front_right: float = world.call("_triceratops_gait_direction", 0.78, -0.86)
-	var rear_left: float = world.call("_triceratops_gait_direction", -0.78, 0.98)
+	var front_left: float = world.call("_triceratops_gait_direction", -0.58, -0.86)
+	var rear_right: float = world.call("_triceratops_gait_direction", 0.58, 0.98)
+	var front_right: float = world.call("_triceratops_gait_direction", 0.58, -0.86)
+	var rear_left: float = world.call("_triceratops_gait_direction", -0.58, 0.98)
 	if front_left != rear_right or front_right != rear_left:
 		_fail(world, "Triceratops gait must synchronize matching diagonal limb pairs.")
 		return
@@ -21,6 +21,10 @@ func _initialize() -> void:
 	if pivots != 4:
 		_fail(world, "The animated gait rig must retain four independent leg pivots.")
 		return
+	for pivot in world.find_children("TriceratopsLegPivot_*", "Node3D", true, false):
+		if absf(absf(pivot.position.x) - 0.58) > 0.0001:
+			_fail(world, "The fore/hind limb roots must sit under the torso at the revised lateral attachment line.")
+			return
 	print("Triceratops gait regression passed: paired diagonal timing and four independent leg pivots.")
 	world.free()
 	quit(0)
