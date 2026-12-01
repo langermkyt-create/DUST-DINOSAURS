@@ -643,3 +643,22 @@ Corrective rollback on the same PR branch:
 The #259 Godot validation and #262 Windows Build both succeeded on the pre-rollback head `6a935b9`; they do **not** validate the rollback commits below. New CI and a fresh fixed-route capture are required on the current branch head. The image is evidence of the failed narrow-root experiment, not evidence for the rollback.
 
 No AAA claim. The animal still has simplified procedural forms and obvious low-poly proportions; target-GPU performance and independent whole-game visual review remain unverified.
+
+
+## 2026-12-01 — smooth indexed dinosaur body and limb lofts
+
+Reviewed the actual default branch, open PR #18, latest branch head `9c095267d7e1ad30544632b6179e9ce0e7742140`, recent workflow runs, PR discussion and current visual evidence. The default `main` remains `2b544751c94ecbb444b94a1b557df96e5ae0aeab`; PR #18 is open and has not been merged. No open Issues were found.
+
+Downloaded and inspected the real diagnostics artifact from Windows Build #266 (run `46299333146`, exact head `9c095267d7e1ad30544632b6179e9ce0e7742140`). Its dedicated `preview-herd-tail-close.png` is 1280×720. The tail and pelvis silhouettes meet, but the triceratops fore/hind limbs still read as planar, faceted blocks. Source inspection identified a concrete cause: the triceratops leg loft, tyrannosaur body loft and tyrannosaur leg loft emitted a separate vertex for each triangle corner and called `generate_normals()` without first indexing coincident ring vertices. The triceratops torso, by contrast, already indexes its shared ring vertices before normal generation.
+
+Three sequential implementation passes on the existing PR branch:
+
+1. **Tyrannosaur torso and hind limbs:** call `SurfaceTool.index()` before normal generation in `_make_tyrannosaur_body_mesh()` and `_make_tyrannosaur_leg_mesh()`. Expected topology is 794 unique body vertices / 4,752 indices (1,584 triangles) and 162 unique leg vertices / 960 indices (320 triangles). This preserves the existing ring geometry and triangle counts while allowing adjacent faces to share averaged normals.
+2. **Triceratops fore/hind limbs:** apply the same indexed-ring normal generation in `_make_triceratops_leg_mesh()`. Expected topology is 322 unique vertices / 1,920 indices (640 triangles) for each leg, retaining all authored profiles, foot contact, toes, claws and gait pivots.
+3. **Regression and CI:** update the existing body/leg tests to assert exact indexed budgets, valid indices, non-degenerate triangles and finite normalized normals. Add `tests/test_dinosaur_loft_smoothing.gd` to check adjacent circumferential normals on representative rings for the tyrannosaur torso/leg and both triceratops leg variants; add it to the Godot validation workflow.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_legs.gd`, `tests/test_tyrannosaur_anatomy.gd`, `tests/test_tyrannosaur_legs.gd`, new `tests/test_dinosaur_loft_smoothing.gd`, `.github/workflows/godot-validation.yml`, and this log. No third-party assets were added.
+
+The previous CI head `9c095267` had successful Godot validation/export #263 and Windows Build #266. Those results do not validate this new commit. Source-anchor and expected-topology calculations were checked while preparing the patch; the new Godot tests, Windows export and fresh visual capture are pending on the new head. Inspect the next dedicated tail/hip still before accepting the smoothing change; normal continuity tests alone are not visual proof.
+
+AAA remains **not achieved**. The inspected capture still shows low-poly silhouettes, angular limb/body transitions, sparse procedural ground cover and simple lighting. CI uses Mesa llvmpipe/OpenGL Compatibility, not a declared target GPU. Target-GPU performance, the full desert/settlement/animal/weather control-scene matrix and independent whole-game visual evaluation remain open blockers.

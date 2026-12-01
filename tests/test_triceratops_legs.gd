@@ -15,10 +15,11 @@ func _initialize() -> void:
 			return
 		var arrays: Array = leg_mesh.surface_get_arrays(0)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		var bounds: AABB = leg_mesh.get_aabb()
-		if vertices.size() < 1500 or normals.size() != vertices.size():
-			_fail(world, "Triceratops leg loft is missing dense geometry or generated normals.")
+		if vertices.size() != 322 or indices.size() != 1920 or normals.size() != vertices.size():
+			_fail(world, "Triceratops leg loft must weld 16×20 ring vertices while preserving 640 triangles.")
 			return
 		if bounds.size.x < 0.5 or bounds.size.y < 1.2 or bounds.size.z < 0.55:
 			_fail(world, "Triceratops leg loft must transition from a broad limb into a grounded foot.")
@@ -26,9 +27,20 @@ func _initialize() -> void:
 		if absf(bounds.position.y + 1.12) > 0.035:
 			_fail(world, "Triceratops leg sole must terminate at the authored ground-contact plane.")
 			return
+		for index in indices:
+			if index < 0 or index >= vertices.size():
+				_fail(world, "Triceratops leg index buffer references a missing vertex.")
+				return
+		for triangle in range(0, indices.size(), 3):
+			var a: Vector3 = vertices[indices[triangle]]
+			var b: Vector3 = vertices[indices[triangle + 1]]
+			var c: Vector3 = vertices[indices[triangle + 2]]
+			if (b - a).cross(c - a).length_squared() <= 0.00000001:
+				_fail(world, "Triceratops leg loft contains a degenerate indexed triangle.")
+				return
 		for normal in normals:
-			if not normal.is_finite() or normal.length() < 0.9:
-				_fail(world, "Triceratops leg loft contains invalid or degenerate normals.")
+			if not normal.is_finite() or absf(normal.length() - 1.0) > 0.03:
+				_fail(world, "Indexed triceratops leg normals must remain finite and normalized.")
 				return
 		var root_extent := _max_radial_extent_at_height(vertices, 0.22)
 		var emergence_extent := _max_radial_extent_at_height(vertices, -0.02)

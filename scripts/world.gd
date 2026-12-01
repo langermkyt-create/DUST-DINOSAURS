@@ -2450,6 +2450,7 @@ func _make_tyrannosaur_body_mesh() -> ArrayMesh:
 		surface.add_vertex(rear_center)
 		surface.add_vertex(rings[rings.size() - 1][segment])
 		surface.add_vertex(rings[rings.size() - 1][next_segment])
+	surface.index()
 	surface.generate_normals()
 	return surface.commit()
 
@@ -2501,6 +2502,7 @@ func _make_tyrannosaur_leg_mesh() -> ArrayMesh:
 		surface.add_vertex(bottom_center)
 		surface.add_vertex(rings[rings.size() - 1][segment])
 		surface.add_vertex(rings[rings.size() - 1][next_segment])
+	surface.index()
 	surface.generate_normals()
 	return surface.commit()
 
@@ -2656,6 +2658,7 @@ func _make_triceratops_leg_mesh(front_leg: bool) -> ArrayMesh:
 		surface.add_vertex(bottom_center)
 		surface.add_vertex(rings[rings.size() - 1][segment])
 		surface.add_vertex(rings[rings.size() - 1][next_segment])
+	surface.index()
 	surface.generate_normals()
 	return surface.commit()
 

@@ -46,6 +46,8 @@ jobs:
 
       - name: Test continuous triceratops legs and terrain contact
         run: timeout 30s godot --headless --path . --script tests/test_triceratops_legs.gd
+      - name: Test smooth indexed dinosaur body and limb lofts
+        run: timeout 30s godot --headless --path . --script tests/test_dinosaur_loft_smoothing.gd
 
       - name: Test continuous triceratops head, jaw and eye sockets
         run: timeout 30s godot --headless --path . --script tests/test_triceratops_head.gd
