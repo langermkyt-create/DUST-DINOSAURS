@@ -3254,6 +3254,14 @@ func _preview_route() -> Array[Dictionary]:
 			"duration": 1.0
 		},
 		{
+			"id": "herd_limb_close",
+			# West three-quarter view of the lead animal's near forelimb emergence beneath the barrel.
+			# The camera remains outside the secondary herd members' 8 m safety radius.
+			"position": Vector3(-39.5, _terrain_height(Vector2(-39.5, -50.0)) + 1.4, -50.0),
+			"target": Vector3(-31.60, _terrain_height(Vector2(-31.0, -52.0)) + 1.05, -52.86),
+			"duration": 0.75
+		},
+		{
 			"id": "herd_clearance",
 			# Move west of the herd before the longer southbound leg; never cut between animals.
 			"position": Vector3(-52.0, _terrain_height(Vector2(-52.0, -45.0)) + 0.2, -45.0),
