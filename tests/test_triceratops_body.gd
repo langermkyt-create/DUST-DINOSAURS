@@ -12,8 +12,8 @@ func _initialize() -> void:
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var bounds := body_mesh.get_aabb()
-	if vertices.size() != 1037 or indices.size() != 6132 or indices.size() % 3 != 0 or normals.size() != vertices.size():
-		_fail(world, "Triceratops body loft must weld its 37×28 rings and retain the open-tail-sleeve triangle budget.")
+	if vertices.size() != 1149 or indices.size() != 6804 or indices.size() % 3 != 0 or normals.size() != vertices.size():
+		_fail(world, "Triceratops body loft must weld its 41×28 rings and retain the open-tail-sleeve triangle budget.")
 		return
 	if vertices.size() >= indices.size():
 		_fail(world, "Triceratops body loft must share ring vertices instead of keeping a flat-shaded expanded triangle stream.")
