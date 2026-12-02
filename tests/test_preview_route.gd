@@ -6,7 +6,7 @@ func _initialize() -> void:
 	world_under_test = Node3D.new()
 	world_under_test.set_script(load("res://scripts/world.gd"))
 	var route: Array = world_under_test.call("_preview_route")
-	if route.size() != 18:
+	if route.size() != 19:
 		_fail("Preview route must preserve all 18 authored town, sandstone, interior, herd, and predator stops.")
 		return
 
@@ -43,7 +43,7 @@ func _initialize() -> void:
 		waypoints[waypoint_id] = waypoint
 		total_duration += duration
 
-	for required_id in ["town_establishing", "main_street", "saloon_approach", "saloon_interior", "saloon_exit", "town_street_clearance", "town_north_exit", "rock_far_lod", "rock_close", "west_ridge_approach", "herd_approach", "herd_close", "herd_tail_close", "herd_clearance", "south_detour", "tyrannosaur_vista", "return_overlook", "town_return"]:
+	for required_id in ["town_establishing", "main_street", "saloon_approach", "saloon_interior", "saloon_exit", "town_street_clearance", "town_north_exit", "rock_far_lod", "rock_close", "west_ridge_approach", "herd_approach", "herd_close", "herd_tail_close", "herd_limb_close", "herd_clearance", "south_detour", "tyrannosaur_vista", "return_overlook", "town_return"]:
 		if not waypoints.has(required_id):
 			_fail("Preview route is missing required landmark: " + required_id)
 			return
@@ -126,6 +126,9 @@ func _initialize() -> void:
 	if not _route_approaches_tail_side_safely(route):
 		_fail("The transition from the head shot to the tail-root side shot must stay clear of the herd and preserve safe framing.")
 		return
+	if not _route_approaches_limb_safely(route):
+		_fail("The transition from the tail-root shot to the limb-emergence view must remain outside the herd safety radii.")
+		return
 	if not _route_exits_herd_safely(route):
 		_fail("The tail-root close-up must leave the nearest animal monotonically and keep clear of the other herd members.")
 		return
@@ -163,6 +166,16 @@ func _initialize() -> void:
 	if tail_camera_distance < 5.5 or tail_camera_distance > 7.5:
 		_fail("Tail-root close-up must retain a 5.5–7.5 m side-view framing distance.")
 		return
+	var limb_close: Dictionary = waypoints["herd_limb_close"]
+	var expected_limb_root := Vector3(-31.60,
+		float(world_under_test.call("_terrain_height", Vector2(-31.0, -52.0))) + 1.05, -52.86)
+	if limb_close["target"].distance_to(expected_limb_root) > 0.1:
+		_fail("Limb-emergence close-up must aim at the lead animal's near forelimb root beneath the shoulder barrel.")
+		return
+	var limb_camera_distance := Vector2(limb_close["position"].x + 31.0, limb_close["position"].z + 52.0).length()
+	if limb_camera_distance < 8.0 or limb_camera_distance > 9.5:
+		_fail("Limb-emergence camera must hold an 8–9.5 m west-side three-quarter view.")
+		return
 	var predator_position: Vector3 = waypoints["tyrannosaur_vista"]["position"]
 	var predator_distance := Vector2(predator_position.x - 70.0, predator_position.z + 112.0).length()
 	if predator_distance < 20.0 or predator_distance > 27.0:
@@ -172,12 +185,12 @@ func _initialize() -> void:
 	if predator_target.distance_to(Vector3(70.0, 5.2, -112.0)) > 0.1:
 		_fail("Distant predator vista must aim at the authored tyrannosaur location.")
 		return
-	if total_duration < 26.5 or total_duration > 27.5:
-		_fail("Preview route duration must remain inside the 27-second travel budget for the complete fixed-route CI capture.")
+	if total_duration < 27.25 or total_duration > 28.25:
+		_fail("Preview route duration must remain inside the 27.75-second travel budget for the complete fixed-route CI capture.")
 		return
 
 	print("Preview route regression passed: ", route.size(),
-		" unique stops, town + sandstone far/near LOD + walk-through saloon + triceratops head/tail-root views + tyrannosaur, ",
+		" unique stops, town + sandstone far/near LOD + walk-through saloon + triceratops head/tail/limb views + tyrannosaur, ",
 		total_duration, " seconds of camera travel.")
 	world_under_test.free()
 	world_under_test = null
@@ -210,16 +223,42 @@ func _route_approaches_tail_side_safely(route: Array) -> bool:
 	return true
 
 
-func _route_exits_herd_safely(route: Array) -> bool:
+func _route_approaches_limb_safely(route: Array) -> bool:
 	var tail_index := -1
-	var clearance_index := -1
+	var limb_index := -1
 	for index in range(route.size()):
 		var waypoint_id := str(route[index]["id"])
 		if waypoint_id == "herd_tail_close":
 			tail_index = index
+		elif waypoint_id == "herd_limb_close":
+			limb_index = index
+	if tail_index < 0 or limb_index != tail_index + 1:
+		return false
+	var herd_centers: Array[Vector2] = [Vector2(-31.0, -52.0), Vector2(-39.0, -59.0), Vector2(-23.0, -62.0)]
+	var start: Vector3 = route[tail_index]["position"]
+	var finish: Vector3 = route[limb_index]["position"]
+	for sample_index in range(21):
+		var sample := start.lerp(finish, float(sample_index) / 20.0)
+		var sample_xz := Vector2(sample.x, sample.z)
+		var lead_distance := sample_xz.distance_to(herd_centers[0])
+		if lead_distance < 5.5 or lead_distance > 9.5:
+			return false
+		for herd_index in range(1, herd_centers.size()):
+			if sample_xz.distance_to(herd_centers[herd_index]) < 8.0:
+				return false
+	return true
+
+
+func _route_exits_herd_safely(route: Array) -> bool:
+	var limb_index := -1
+	var clearance_index := -1
+	for index in range(route.size()):
+		var waypoint_id := str(route[index]["id"])
+		if waypoint_id == "herd_limb_close":
+			limb_index = index
 		elif waypoint_id == "herd_clearance":
 			clearance_index = index
-	if tail_index < 0 or clearance_index != tail_index + 1:
+	if limb_index < 0 or clearance_index != limb_index + 1:
 		return false
 	var herd_centers: Array[Vector2] = [
 		Vector2(-31.0, -52.0),
