@@ -2514,12 +2514,13 @@ func _make_triceratops_body_mesh() -> ArrayMesh:
 	var profiles: Array[Vector4] = [
 		Vector4(-1.85, 1.54, 0.42, 0.50),
 		Vector4(-1.52, 1.55, 0.64, 0.67),
-		Vector4(-1.02, 1.52, 0.82, 0.78),
-		Vector4(-0.40, 1.49, 0.93, 0.84),
+		Vector4(-1.02, 1.52, 1.00, 0.78),
+		Vector4(-0.40, 1.49, 1.00, 0.84),
 		Vector4(0.30, 1.46, 0.96, 0.84),
-		Vector4(0.88, 1.41, 0.82, 0.74),
-		Vector4(1.10, 1.38, 0.68, 0.66),
-		Vector4(1.28, 1.34, 0.55, 0.55),
+		Vector4(0.88, 1.41, 1.02, 0.74),
+		Vector4(1.10, 1.38, 1.02, 0.66),
+		Vector4(1.28, 1.34, 0.78, 0.55),
+		Vector4(1.36, 1.33, 0.62, 0.52),
 		Vector4(1.42, 1.321064, 0.481635, 0.481635),
 		# Match the body-end radius and centerline slopes to the first tail segment.
 		Vector4(1.50, 1.32, 0.46, 0.46)
@@ -3124,7 +3125,9 @@ func _make_triceratops(pos: Vector3, size: float, yaw: float) -> void:
 	# Four continuous, weight-bearing limbs. Their neutral sole height is
 	# corrected against the actual terrain under each foot, not the herd center.
 	var leg_index := 0
-	for x in [-0.78, 0.78]:
+	# Keep the original broad proximal limb radii, but seat each root farther
+	# under the widened shoulder/hip barrel so its closed top cap stays buried.
+	for x in [-0.60, 0.60]:
 		for z in [-0.86, 0.98]:
 			var sole_offset_z := -0.28 if z < 0.0 else -0.29
 			var sole_local := Vector3(x, 0.0, z + sole_offset_z)
