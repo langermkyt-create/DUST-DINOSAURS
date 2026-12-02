@@ -2519,8 +2519,8 @@ func _make_triceratops_body_mesh() -> ArrayMesh:
 		Vector4(0.30, 1.46, 0.96, 0.84),
 		Vector4(0.88, 1.41, 1.02, 0.74),
 		Vector4(1.10, 1.38, 1.02, 0.66),
-		Vector4(1.28, 1.34, 0.78, 0.55),
-		Vector4(1.36, 1.33, 0.62, 0.52),
+		Vector4(1.20, 1.36, 0.78, 0.62),
+		Vector4(1.28, 1.34, 0.55, 0.55),
 		Vector4(1.42, 1.321064, 0.481635, 0.481635),
 		# Match the body-end radius and centerline slopes to the first tail segment.
 		Vector4(1.50, 1.32, 0.46, 0.46)
