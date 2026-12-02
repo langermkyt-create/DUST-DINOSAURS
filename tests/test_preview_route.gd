@@ -7,7 +7,7 @@ func _initialize() -> void:
 	world_under_test.set_script(load("res://scripts/world.gd"))
 	var route: Array = world_under_test.call("_preview_route")
 	if route.size() != 19:
-		_fail("Preview route must preserve all 18 authored town, sandstone, interior, herd, and predator stops.")
+		_fail("Preview route must preserve all 19 authored town, sandstone, interior, herd, and predator stops.")
 		return
 
 	var waypoints: Dictionary = {}
@@ -130,7 +130,7 @@ func _initialize() -> void:
 		_fail("The transition from the tail-root shot to the limb-emergence view must remain outside the herd safety radii.")
 		return
 	if not _route_exits_herd_safely(route):
-		_fail("The tail-root close-up must leave the nearest animal monotonically and keep clear of the other herd members.")
+		_fail("The final herd close-up must leave the nearest animal monotonically and keep clear of the other herd members.")
 		return
 	if not _route_avoids_herd_after_close(route):
 		_fail("Preview camera route must detour around the herd after its intentional close-up.")
@@ -265,7 +265,7 @@ func _route_exits_herd_safely(route: Array) -> bool:
 		Vector2(-39.0, -59.0),
 		Vector2(-23.0, -62.0)
 	]
-	var start: Vector3 = route[tail_index]["position"]
+	var start: Vector3 = route[limb_index]["position"]
 	var finish: Vector3 = route[clearance_index]["position"]
 	var previous_distance := Vector2(start.x + 31.0, start.z + 52.0).length()
 	for sample_index in range(1, 21):
