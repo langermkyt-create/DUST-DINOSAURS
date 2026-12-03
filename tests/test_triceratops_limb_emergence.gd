@@ -32,15 +32,15 @@ func _initialize() -> void:
 		if root_radius < minimum_root:
 			_fail(world, "The proximal limb root was narrowed; retain the broad fore/hind attachment volume.")
 			return
-		var root_top_y := pivot.position.y + 0.22
+		var root_top_y := pivot.position.y + 0.04
 		var body_half_width := _body_slice_half_width(body_vertices, pivot.position.z, root_top_y)
 		if body_half_width <= 0.0:
-			_fail(world, "The shoulder/hip barrel must cover the complete horizontal slice through each limb-root cap.")
+			_fail(world, "The shoulder/hip barrel must cover the limb-root cap; leg=%s pivot=%s cap_y=%.4f body_slice_half_width=%.4f m." % [pivot.name, str(pivot.position), root_top_y, body_half_width])
 			return
 		var margin := body_half_width - absf(pivot.position.x) - root_radius
 		minimum_margin = minf(minimum_margin, margin)
 		if margin < 0.045:
-			_fail(world, "Limb-root cap must remain buried at least 45 mm inside the shoulder/hip shell; measured margin %.3f m." % margin)
+			_fail(world, "Limb-root cap must remain buried at least 45 mm inside the shoulder/hip shell; leg=%s pivot=%s measured margin %.3f m." % [pivot.name, str(pivot.position), margin])
 			return
 		checked += 1
 	if checked != 4:
@@ -54,7 +54,7 @@ func _initialize() -> void:
 func _root_radius_x(vertices: PackedVector3Array) -> float:
 	var extent := 0.0
 	for vertex in vertices:
-		if absf(vertex.y - 0.22) <= 0.0001:
+		if absf(vertex.y - 0.04) <= 0.0001:
 			extent = maxf(extent, absf(vertex.x))
 	return extent
 
