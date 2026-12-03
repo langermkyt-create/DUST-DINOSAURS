@@ -2597,7 +2597,7 @@ func _make_triceratops_leg_mesh(front_leg: bool) -> ArrayMesh:
 	var profiles: Array[Vector4]
 	if front_leg:
 		profiles = [
-			Vector4(0.22, 0.00, 0.31, 0.33),
+			Vector4(0.04, 0.00, 0.31, 0.33),
 			Vector4(-0.02, -0.015, 0.32, 0.33),
 			Vector4(-0.34, -0.045, 0.28, 0.29),
 			Vector4(-0.68, -0.09, 0.22, 0.24),
@@ -2606,7 +2606,7 @@ func _make_triceratops_leg_mesh(front_leg: bool) -> ArrayMesh:
 		]
 	else:
 		profiles = [
-			Vector4(0.22, 0.00, 0.35, 0.37),
+			Vector4(0.04, 0.00, 0.35, 0.37),
 			Vector4(-0.02, -0.015, 0.35, 0.36),
 			Vector4(-0.34, -0.06, 0.30, 0.32),
 			Vector4(-0.66, -0.12, 0.23, 0.26),
