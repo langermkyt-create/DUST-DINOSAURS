@@ -695,3 +695,18 @@ Three sequential corrective passes:
 Commits: geometry `4c22872f49d7e96a0b98e08da18ea8601588a09e`; regression `9f2b2a98afeff0815bbb22ac6ddb3cf4e02536d4`. Next: wait for Godot validation and Windows Build on the updated PR head; inspect the new limb still. If the test still fails, use its reported pivot/slice values to correct the actual envelope rather than relaxing the 45 mm threshold. PR #18 remains open and must not be merged until both workflows pass and the new frame is reviewed.
 
 AAA remains **not achieved**. Build #268 used Mesa llvmpipe/software rendering; there is no declared target GPU benchmark, full representative weather/lighting matrix, or independent whole-game visual evaluation. The screenshot still shows a stylized, low-detail animal and simple ground/vegetation materials. No protected RDR2 assets were used.
+
+
+## 2026-12-04 — correct the limb-root body envelope and make the live regression precision-safe
+
+Inspected default `main` at `2b544751c94ecbb444b94a1b557df96e5ae0aeab`, PR #18 at `668cf2204d57dcdc1f1d6f5eade7b5f8503af3d7`, the exact-head workflow runs, combined status, PR diff and the current source for the triceratops body/leg lofts. Godot validation run #268 on that exact head failed; the prior narrative had incorrectly left this result as pending. Windows Build had passed on the same head, but that does not validate the Godot regression.
+
+Three sequential passes:
+
+1. **Body envelope:** widened only the five shoulder/rib/hip control-profile half-widths surrounding the four limb stations (fore region 1.00→1.16 m; transition 1.00→1.12 m; mid-body 0.96→1.12 m; hip 1.02→1.18 m). The tail's final two control profiles and shared 28-vertex tail boundary are untouched. Broad limb radii, pivots, feet, toes, gait and terrain contact remain unchanged. This is a geometric correction to the measured body envelope, not a cosmetic cover.
+2. **Regression sampling:** the body-slice helper previously required exactly 28 vertices within a 0.1 mm Z bucket. That assumption was brittle after indexed mesh construction and float conversion. It now groups within 1 mm and requires at least 24 ring samples before evaluating the elliptical slice. The 45 mm minimum burial margin remains unchanged; no threshold was relaxed.
+3. **Evidence/continuation:** recorded the exact failure state, changes and required acceptance gate. The new commits are not yet covered by CI or a new rendered close-up. The next validation must report the per-limb measured margin; if any margin fails, correct that profile using the measured pivot/slice rather than weakening the assertion.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_limb_emergence.gd`, and this log. No external assets were added.
+
+Commits: `78c85e9` (body envelope), `48337ce` (precision-safe regression). Godot validation and Windows export/build are still required on the resulting branch head, followed by visual inspection of the newly captured `preview-herd-limb-close.png`. AAA remains **not achieved**; target-GPU performance and independent whole-game visual evaluation are unavailable.
