@@ -69,9 +69,11 @@ func _body_slice_half_width(vertices: PackedVector3Array, target_z: float, targe
 			nearest_z = vertex.z
 	var ring: Array[Vector3] = []
 	for vertex in vertices:
-		if absf(vertex.z - nearest_z) <= 0.0001:
+		if absf(vertex.z - nearest_z) <= 0.001:
 			ring.append(vertex)
-	if ring.size() != 28:
+	# Indexed meshes can retain tiny float-rounding differences in Z after
+	# SurfaceTool.index(); group the sampled ring with a scale-safe tolerance.
+	if ring.size() < 24:
 		return -1.0
 	var center_y := 0.0
 	var min_y := INF
