@@ -2514,11 +2514,13 @@ func _make_triceratops_body_mesh() -> ArrayMesh:
 	var profiles: Array[Vector4] = [
 		Vector4(-1.85, 1.54, 0.42, 0.50),
 		Vector4(-1.52, 1.55, 0.64, 0.67),
-		Vector4(-1.02, 1.52, 1.00, 0.78),
-		Vector4(-0.40, 1.49, 1.00, 0.84),
-		Vector4(0.30, 1.46, 0.96, 0.84),
-		Vector4(0.88, 1.41, 1.02, 0.74),
-		Vector4(1.10, 1.38, 1.02, 0.66),
+		# Give the shoulder and hip enough lateral envelope to cover the broad
+		# proximal leg caps at their actual terrain-adjusted attachment height.
+		Vector4(-1.02, 1.52, 1.16, 0.78),
+		Vector4(-0.40, 1.49, 1.12, 0.84),
+		Vector4(0.30, 1.46, 1.12, 0.84),
+		Vector4(0.88, 1.41, 1.18, 0.74),
+		Vector4(1.10, 1.38, 1.18, 0.66),
 		Vector4(1.20, 1.36, 0.78, 0.62),
 		Vector4(1.28, 1.34, 0.55, 0.55),
 		Vector4(1.42, 1.321064, 0.481635, 0.481635),
