@@ -15,11 +15,27 @@ func _initialize() -> void:
 			return
 		var arrays := leg.mesh.surface_get_arrays(0)
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		var bounds := leg.mesh.get_aabb()
-		if vertices.size() < 900 or vertices.size() % 3 != 0 or normals.size() != vertices.size():
-			_fail(world, "Hind-leg loft must contain complete triangles and generated normals.")
+		if vertices.size() != 162 or indices.size() != 960 or normals.size() != vertices.size():
+			_fail(world, "Hind-leg loft must weld eight 20-sided rings while preserving 320 triangles.")
 			return
+		for index in indices:
+			if index < 0 or index >= vertices.size():
+				_fail(world, "Tyrannosaur leg index buffer references a missing vertex.")
+				return
+		for triangle in range(0, indices.size(), 3):
+			var a: Vector3 = vertices[indices[triangle]]
+			var b: Vector3 = vertices[indices[triangle + 1]]
+			var c: Vector3 = vertices[indices[triangle + 2]]
+			if (b - a).cross(c - a).length_squared() <= 0.00000001:
+				_fail(world, "Tyrannosaur leg loft contains a degenerate indexed triangle.")
+				return
+		for normal in normals:
+			if not normal.is_finite() or absf(normal.length() - 1.0) > 0.03:
+				_fail(world, "Tyrannosaur leg normals must be finite and normalized.")
+				return
 		if bounds.size.y < 1.7 or bounds.size.x < 0.5 or bounds.size.z < 1.2:
 			_fail(world, "Hind-leg loft must preserve a full thigh-to-foot silhouette.")
 			return
