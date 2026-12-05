@@ -21,8 +21,8 @@ func _initialize() -> void:
 		if vertices.size() != 322 or indices.size() != 1920 or normals.size() != vertices.size():
 			_fail(world, "Triceratops leg loft must weld 16×20 ring vertices while preserving 640 triangles.")
 			return
-		if bounds.size.x < 0.5 or bounds.size.y < 1.2 or bounds.size.z < 0.55:
-			_fail(world, "Triceratops leg loft must transition from a broad limb into a grounded foot.")
+		if bounds.size.x < 0.60 or bounds.size.y < 1.10 or bounds.size.z < 0.70:
+			_fail(world, "Triceratops fore/hind loft bounds must retain a broad limb, full 1.16 m vertical profile and grounded foot; measured=%s." % str(bounds.size))
 			return
 		if absf(bounds.position.y + 1.12) > 0.035:
 			_fail(world, "Triceratops leg sole must terminate at the authored ground-contact plane.")
