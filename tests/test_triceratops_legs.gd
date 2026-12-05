@@ -26,6 +26,8 @@ func _initialize() -> void:
 			return
 		if absf(bounds.position.y + 1.12) > 0.035:
 			_fail(world, "Triceratops leg sole must terminate at the authored ground-contact plane.")
+		if bounds.position.z > -0.65 or bounds.end.z < 0.30:
+			_fail(world, "Triceratops foot loft must retain a forward weight-bearing pad and a continuous heel; measured Z bounds=%s." % str(bounds))
 			return
 		for index in indices:
 			if index < 0 or index >= vertices.size():
