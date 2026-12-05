@@ -42,10 +42,10 @@ func _initialize() -> void:
 			if not normal.is_finite() or absf(normal.length() - 1.0) > 0.03:
 				_fail(world, "Indexed triceratops leg normals must remain finite and normalized.")
 				return
-		var root_extent := _max_radial_extent_at_height(vertices, 0.22)
-		var emergence_extent := _max_radial_extent_at_height(vertices, -0.02)
-		if root_extent < 0.30 or root_extent > 0.39 or emergence_extent < root_extent - 0.02 or emergence_extent > 0.40:
-			_fail(world, "Triceratops limb roots must retain enough proximal volume to overlap the torso without an abrupt taper.")
+		var root_extent := _max_abs_x_in_height_band(vertices, -0.015, 0.055)
+		var emergence_extent := _max_abs_x_in_height_band(vertices, -0.085, -0.005)
+		if root_extent < 0.30 or root_extent > 0.36 or emergence_extent < root_extent - 0.025 or emergence_extent > 0.37:
+			_fail(world, "Triceratops proximal root/emergence widths must remain continuous; root_x=%.3f m emergence_x=%.3f m." % [root_extent, emergence_extent])
 			return
 	var pivot := Node3D.new()
 	var hide := StandardMaterial3D.new()
@@ -74,11 +74,11 @@ func _initialize() -> void:
 	world.free()
 	quit(0)
 
-func _max_radial_extent_at_height(vertices: PackedVector3Array, height: float) -> float:
+func _max_abs_x_in_height_band(vertices: PackedVector3Array, minimum_y: float, maximum_y: float) -> float:
 	var extent := 0.0
 	for vertex in vertices:
-		if absf(vertex.y - height) <= 0.0001:
-			extent = maxf(extent, Vector2(vertex.x, vertex.z).length())
+		if vertex.y >= minimum_y and vertex.y <= maximum_y:
+			extent = maxf(extent, absf(vertex.x))
 	return extent
 
 
