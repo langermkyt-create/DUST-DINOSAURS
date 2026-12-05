@@ -710,3 +710,16 @@ Three sequential passes:
 Changed files: `scripts/world.gd`, `tests/test_triceratops_limb_emergence.gd`, and this log. No external assets were added.
 
 Commits: `78c85e9` (body envelope), `48337ce` (precision-safe regression). Godot validation and Windows export/build are still required on the resulting branch head, followed by visual inspection of the newly captured `preview-herd-limb-close.png`. AAA remains **not achieved**; target-GPU performance and independent whole-game visual evaluation are unavailable.
+
+
+## 2026-12-05 — repair triceratops leg regression assumptions
+
+Continued from PR #18 head 4a44e34a7bda16fb596acb0a6d6ec3d2e5b21c40 after inspecting the exact GitHub Actions results. Godot validation run 271 failed in the pre-existing `test_triceratops_legs.gd` step, before the newer limb-emergence test ran. The failing assertion required a 1.20 m vertical AABB although the authored loft runs from Y=0.04 to Y=-1.12 (1.16 m); its next root-width assertion sampled Y=0.22, which is above the loft's top cap and could never match a vertex. The Windows Build run 274 passed on that same head and exported the game plus preview/diagnostic artifacts.
+
+Three sequential regression-test passes were completed on the PR branch:
+
+1. **Match bounds to authored dimensions:** replace the impossible 1.20 m height requirement with measured minimum bounds appropriate to the 1.16 m profile, while tightening the required horizontal width/depth and retaining the ground-plane check.
+2. **Sample actual proximal loft rings:** replace exact floating-point Y equality at the obsolete 0.22 m level with an X-radius measurement over narrow bands around the authored 0.04 m cap and -0.02 m emergence profile. Keep explicit fore/hind width limits and report measured widths on failure.
+3. **Protect the weight-bearing foot silhouette:** assert that the loft retains the authored forward toe-pad projection and rear heel extent, rather than relying only on total AABB size.
+
+Changed only `tests/test_triceratops_legs.gd` in this repair. The geometry in `scripts/world.gd` was not altered: the evidence points to stale test assumptions, not a proven mesh defect. Source edits were committed to the existing PR branch in three sequential commits. No local Godot runtime is available in this session, so the corrected regression has not been executed here. Require fresh Godot validation and Windows export on the new HEAD, then inspect the newly generated limb close-up. AAA remains unachieved; software-rendered CI capture is not target-GPU performance evidence.
