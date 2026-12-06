@@ -723,3 +723,20 @@ Three sequential regression-test passes were completed on the PR branch:
 3. **Protect the weight-bearing foot silhouette:** assert that the loft retains the authored forward toe-pad projection and rear heel extent, rather than relying only on total AABB size.
 
 Changed only `tests/test_triceratops_legs.gd` in this repair. The geometry in `scripts/world.gd` was not altered: the evidence points to stale test assumptions, not a proven mesh defect. Source edits were committed to the existing PR branch in three sequential commits. No local Godot runtime is available in this session, so the corrected regression has not been executed here. Require fresh Godot validation and Windows export on the new HEAD, then inspect the newly generated limb close-up. AAA remains unachieved; software-rendered CI capture is not target-GPU performance evidence.
+
+
+## 2026-12-06 — keep triceratops limb roots inside the torso while adapting to terrain
+
+Reviewed current `main` (2b544751c94ecbb444b94a1b557df96e5ae0aeab), PR #18 head `786e02c8b09e89b1b0ca573ae7d43a9dc71cf7ae`, open issues, exact-head workflow runs, job steps/logs and the previous Windows diagnostics. Godot validation #275 imported the project and passed torso and leg-mesh tests, then failed the live limb-emergence check for pivot 0: local pivot Y=-0.241163, cap Y=-0.2012, and sampled body half-width 0.0000 m. Windows Build #278 succeeded on that head and exported the Windows package plus preview video and diagnostics; these artifacts predate the corrective commits below.
+
+The failure exposes a coordinate/rigging problem, not a reason to weaken the 45 mm overlap threshold: the terrain solver translated the entire limb pivot vertically, moving its closed proximal cap away from the torso envelope on uneven ground. Corrected this by keeping the proximal datum at local Y=1.12 and applying a bounded vertical reach scale to the complete leg pivot assembly. This preserves the cap's position beneath the shoulder/hip shell while allowing the foot/toe assembly to reach the sampled ground. The scale is clamped to 0.75–2.5 to avoid pathological terrain discontinuities.
+
+Three sequential implementation passes:
+
+1. **Rig correction:** added `_triceratops_leg_vertical_scale()`; `_triceratops_leg_pivot_y()` now returns the fixed anatomical root datum. Each leg pivot scales vertically around that datum instead of being translated away from the torso.
+2. **Live containment regression:** calculate the cap's actual scaled local height, require the root datum and bounded reach scale, and retain the original 45 mm lateral burial requirement for all four legs.
+3. **Ground-contact regression:** update the scale-aware sole equation to validate the scaled assembly at herd scales 0.66, 0.78 and 1.0; retain existing topology, broad-root, toe/claw and foot-silhouette assertions.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_limb_emergence.gd`, `tests/test_triceratops_legs.gd`, and this log. Commits: `a555b422` (anchored rig and reach scale), `7c7c2151` (live cap containment), `24eb5368` (ground-contact regression). GitHub Actions should run against the resulting branch head; no result for these commits is claimed yet. Require the limb-emergence and leg tests to pass, complete Godot validation and Windows export, then inspect the newly generated limb close-up before accepting the change. Vertical scaling is a practical terrain accommodation; inspect for visible leg proportion distortion in the capture and refine to a skeletal/segment solution if necessary.
+
+AAA remains **not achieved**. CI's prior renderer was software Mesa llvmpipe; no target-GPU performance evidence or independent whole-game visual evaluation exists. No third-party or protected RDR2 assets were added.
