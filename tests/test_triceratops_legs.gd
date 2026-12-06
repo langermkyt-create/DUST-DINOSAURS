@@ -67,9 +67,13 @@ func _initialize() -> void:
 		var root_height: float = 0.37
 		var ground_height: float = -0.18
 		var pivot_y: float = float(world.call("_triceratops_leg_pivot_y", root_height, ground_height, size))
-		var sole_world_y: float = root_height + (pivot_y - 1.12) * size
+		var reach_scale: float = float(world.call("_triceratops_leg_vertical_scale", root_height, ground_height, size))
+		var sole_world_y: float = root_height + (pivot_y - 1.12 * reach_scale) * size
+		if absf(pivot_y - 1.12) > 0.0001 or reach_scale < 0.75 or reach_scale > 2.5:
+			_fail(world, "Triceratops proximal cap must remain anchored while the terrain reach stays within safe bounds.")
+			return
 		if absf(sole_world_y - ground_height) > 0.0001:
-			_fail(world, "Triceratops sole-height solver must preserve ground contact at every herd scale.")
+			_fail(world, "Triceratops vertical reach solver must preserve sole contact at every herd scale.")
 			return
 	print("Triceratops leg regression passed: fore/hind lofts, three toes and claws per foot, and scale-aware sole contact.")
 	pivot.free()
