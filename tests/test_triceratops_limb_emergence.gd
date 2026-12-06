@@ -32,7 +32,10 @@ func _initialize() -> void:
 		if root_radius < minimum_root:
 			_fail(world, "The proximal limb root was narrowed; retain the broad fore/hind attachment volume.")
 			return
-		var root_top_y := pivot.position.y + 0.04
+		if absf(pivot.position.y - 1.12) > 0.0001 or pivot.scale.y < 0.75 or pivot.scale.y > 2.5:
+			_fail(world, "Limb root must stay anchored at the shoulder/hip datum while vertical reach adapts to terrain; leg=%s pivot_y=%.4f scale_y=%.4f." % [pivot.name, pivot.position.y, pivot.scale.y])
+			return
+		var root_top_y := pivot.position.y + 0.04 * pivot.scale.y
 		var body_half_width := _body_slice_half_width(body_vertices, pivot.position.z, root_top_y)
 		if body_half_width <= 0.0:
 			_fail(world, "The shoulder/hip barrel must cover the limb-root cap; leg=%s pivot=%s cap_y=%.4f body_slice_half_width=%.4f m." % [pivot.name, str(pivot.position), root_top_y, body_half_width])
