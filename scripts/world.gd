@@ -2575,10 +2575,16 @@ func _make_triceratops_body_mesh() -> ArrayMesh:
 	surface.generate_normals()
 	return surface.commit()
 
-func _triceratops_leg_pivot_y(root_height: float, ground_height: float, animal_scale: float) -> float:
-	# The leg mesh sole is authored at -1.12 local units; solve the pivot height
-	# so the sole reaches the sampled world ground at any uniform animal scale.
-	return 1.12 + (ground_height - root_height) / maxf(animal_scale, 0.001)
+func _triceratops_leg_pivot_y(_root_height: float, _ground_height: float, _animal_scale: float) -> float:
+	# Keep the proximal cap at the authored shoulder/hip attachment height.
+	return 1.12
+
+func _triceratops_leg_vertical_scale(root_height: float, ground_height: float, animal_scale: float) -> float:
+	# The loft sole is at -1.12. Stretch the complete leg assembly vertically
+	# around its anchored root so uneven terrain does not pull the cap out of
+	# the body envelope. Clamp pathological terrain discontinuities safely.
+	var scale := (1.12 + (root_height - ground_height) / maxf(animal_scale, 0.001)) / 1.12
+	return clampf(scale, 0.75, 2.5)
 
 func _build_triceratops_toes(pivot: Node3D, shadow: Material, horn: Material) -> void:
 	for toe_index in range(3):
@@ -3138,6 +3144,10 @@ func _make_triceratops(pos: Vector3, size: float, yaw: float) -> void:
 			var pivot := Node3D.new()
 			pivot.name = "TriceratopsLegPivot_%d" % leg_index
 			pivot.position = Vector3(x, _triceratops_leg_pivot_y(pos.y, ground_height, size), z)
+			# Keep the proximal cap anchored to the shoulder/hip envelope. Adapt
+			# the leg assembly's vertical reach instead of translating its root
+			# below the torso on steep local terrain.
+			pivot.scale.y = _triceratops_leg_vertical_scale(pos.y, ground_height, size)
 			d.add_child(pivot)
 			var front_leg: bool = z < 0.0
 			var leg_mass := _mesh(pivot, _make_triceratops_leg_mesh(front_leg), hide, Vector3.ZERO)
