@@ -740,3 +740,20 @@ Three sequential implementation passes:
 Changed files: `scripts/world.gd`, `tests/test_triceratops_limb_emergence.gd`, `tests/test_triceratops_legs.gd`, and this log. Commits: `a555b422` (anchored rig and reach scale), `7c7c2151` (live cap containment), `24eb5368` (ground-contact regression). GitHub Actions should run against the resulting branch head; no result for these commits is claimed yet. Require the limb-emergence and leg tests to pass, complete Godot validation and Windows export, then inspect the newly generated limb close-up before accepting the change. Vertical scaling is a practical terrain accommodation; inspect for visible leg proportion distortion in the capture and refine to a skeletal/segment solution if necessary.
 
 AAA remains **not achieved**. CI's prior renderer was software Mesa llvmpipe; no target-GPU performance evidence or independent whole-game visual evaluation exists. No third-party or protected RDR2 assets were added.
+
+
+## 2026-12-07 — verify anchored triceratops limb rig and harden terrain-contact regressions
+
+Continued from PR #18 head `bf6c26ab18139ec3c3f70b91f9f9405924850106`. Verified repository main remains `2b544751c94ecbb444b94a1b557df96e5ae0aeab`, PR #18 remains open, and there are no standalone open issues. Exact-head GitHub Actions are now complete: Godot validation/export #279 passed all 29 scripted regression steps, headless main-scene launch and Windows x86_64 export; Windows Build #282 also passed and produced the Windows package, gameplay preview and diagnostics.
+
+The actual `preview-herd-limb-close.png` from #282 was downloaded and inspected at 1280×720. The fore/hind legs remain attached to the torso in this view and the fixed-route shot is now available for repeatable comparison. However, the animal is still visibly stylized/low-poly: the shoulder and knee transitions read as separate angular masses, the skin is broad flat shading, and ground/vegetation detail is sparse. This is not a photorealistic result and is not AAA evidence. The preview renderer is the CI software-rendering path, not a target GPU.
+
+Three follow-up passes on the same review branch:
+
+1. **Regression control-flow correction:** inspection found the sole-height assertion in `tests/test_triceratops_legs.gd` emitted an error but did not immediately return. Added the missing return so a failed ground-plane assertion cannot fall through and be reported as a passing test.
+2. **Terrain reach coverage:** expanded the scale-aware solver regression from one fixed terrain offset to three offsets at each of the three herd scales (0.66, 0.78 and 1.0). Each case verifies the fixed 1.12 m proximal datum, the 0.75–2.5 reach clamp and exact sole contact for offsets deliberately inside the clamp. Failure output includes scale, root height, ground height and measured reach/sole height.
+3. **Evidence and continuation:** recorded the exact-head CI success and the inspected visual limitations. The new test changes require a fresh exact-head Godot validation and Windows Build before acceptance; #279/#282 validate the prior head only.
+
+Changed files in this follow-up: `tests/test_triceratops_legs.gd` and `DEVELOPMENT_LOG.md`. Commits: `13a2ce39` (fail-fast sole assertion), `34d2f677` (multi-offset terrain coverage), followed by this evidence log commit. No production geometry or external assets were changed.
+
+Next: validate the new test commits on the exact branch head, inspect the next identical limb close-up for leg-proportion distortion, then replace whole-leg vertical scaling with a segment/joint-aware solution if the frame reveals stretched anatomy. AAA remains **not achieved**. A target-GPU benchmark, full weather/lighting checkpoint matrix, representative route review on target hardware and independent whole-game art evaluation remain unavailable.
