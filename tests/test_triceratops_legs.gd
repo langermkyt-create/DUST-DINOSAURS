@@ -64,18 +64,26 @@ func _initialize() -> void:
 	if toe_pads != 3 or claws != 3:
 		_fail(world, "Each triceratops foot must retain three toe pads and three tapered claws.")
 		return
+	# Exercise multiple real terrain offsets at each herd scale. Every case is
+	# deliberately inside the solver's clamp so sole contact must be exact.
+	var terrain_cases: Array[Vector2] = [
+		Vector2(0.37, -0.18),
+		Vector2(0.20, -0.25),
+		Vector2(0.80, 0.00)
+	]
 	for size in [0.66, 0.78, 1.0]:
-		var root_height: float = 0.37
-		var ground_height: float = -0.18
-		var pivot_y: float = float(world.call("_triceratops_leg_pivot_y", root_height, ground_height, size))
-		var reach_scale: float = float(world.call("_triceratops_leg_vertical_scale", root_height, ground_height, size))
-		var sole_world_y: float = root_height + (pivot_y - 1.12 * reach_scale) * size
-		if absf(pivot_y - 1.12) > 0.0001 or reach_scale < 0.75 or reach_scale > 2.5:
-			_fail(world, "Triceratops proximal cap must remain anchored while the terrain reach stays within safe bounds.")
-			return
-		if absf(sole_world_y - ground_height) > 0.0001:
-			_fail(world, "Triceratops vertical reach solver must preserve sole contact at every herd scale.")
-			return
+		for terrain_case in terrain_cases:
+			var root_height := terrain_case.x
+			var ground_height := terrain_case.y
+			var pivot_y: float = float(world.call("_triceratops_leg_pivot_y", root_height, ground_height, size))
+			var reach_scale: float = float(world.call("_triceratops_leg_vertical_scale", root_height, ground_height, size))
+			var sole_world_y: float = root_height + (pivot_y - 1.12 * reach_scale) * size
+			if absf(pivot_y - 1.12) > 0.0001 or reach_scale < 0.75 or reach_scale > 2.5:
+				_fail(world, "Triceratops proximal cap must remain anchored while terrain reach stays within safe bounds; scale=%.2f root=%.3f ground=%.3f reach=%.3f." % [size, root_height, ground_height, reach_scale])
+				return
+			if absf(sole_world_y - ground_height) > 0.0001:
+				_fail(world, "Triceratops vertical reach solver must preserve sole contact; scale=%.2f root=%.3f ground=%.3f sole=%.3f." % [size, root_height, ground_height, sole_world_y])
+				return
 	print("Triceratops leg regression passed: fore/hind lofts, three toes and claws per foot, and scale-aware sole contact.")
 	pivot.free()
 	world.free()
