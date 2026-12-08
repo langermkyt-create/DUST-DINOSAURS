@@ -84,7 +84,24 @@ func _initialize() -> void:
 			if absf(sole_world_y - ground_height) > 0.0001:
 				_fail(world, "Triceratops vertical reach solver must preserve sole contact; scale=%.2f root=%.3f ground=%.3f sole=%.3f." % [size, root_height, ground_height, sole_world_y])
 				return
-	print("Triceratops leg regression passed: fore/hind lofts, three toes and claws per foot, and scale-aware sole contact.")
+	# The solver deliberately clamps extreme discontinuities. Verify both
+	# limits explicitly and do not falsely demand impossible exact contact.
+	for extreme_case in [Vector2(4.0, -4.0), Vector2(-4.0, 4.0)]:
+		var extreme_scale: float = float(world.call("_triceratops_leg_vertical_scale", extreme_case.x, extreme_case.y, 1.0))
+		var expected_limit := 2.5 if extreme_case.x > extreme_case.y else 0.75
+		if absf(extreme_scale - expected_limit) > 0.0001:
+			_fail(world, "Extreme terrain reach must clamp deterministically; root=%.2f ground=%.2f measured=%.3f expected=%.2f." % [extreme_case.x, extreme_case.y, extreme_scale, expected_limit])
+			return
+	# At a fixed world-space height difference, smaller herd animals require
+	# greater local reach scaling; the resulting world-space leg reach agrees.
+	var reach_by_size: Array[float] = []
+	for size in [0.66, 0.78, 1.0]:
+		var reach: float = float(world.call("_triceratops_leg_vertical_scale", 0.4, -0.2, size))
+		reach_by_size.append(reach * size)
+	if absf(reach_by_size[0] - reach_by_size[1]) > 0.0001 or absf(reach_by_size[1] - reach_by_size[2]) > 0.0001:
+		_fail(world, "Scale-aware leg reach must preserve the same world-space sole offset across herd sizes; measured=%s." % str(reach_by_size))
+		return
+	print("Triceratops leg regression passed: fore/hind lofts, toe/claw geometry, nine exact-contact cases, both reach clamps and scale-invariant world-space reach.")
 	pivot.free()
 	world.free()
 	quit(0)
