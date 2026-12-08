@@ -757,3 +757,16 @@ Three follow-up passes on the same review branch:
 Changed files in this follow-up: `tests/test_triceratops_legs.gd` and `DEVELOPMENT_LOG.md`. Commits: `13a2ce39` (fail-fast sole assertion), `34d2f677` (multi-offset terrain coverage), followed by this evidence log commit. No production geometry or external assets were changed.
 
 Next: validate the new test commits on the exact branch head, inspect the next identical limb close-up for leg-proportion distortion, then replace whole-leg vertical scaling with a segment/joint-aware solution if the frame reveals stretched anatomy. AAA remains **not achieved**. A target-GPU benchmark, full weather/lighting checkpoint matrix, representative route review on target hardware and independent whole-game art evaluation remain unavailable.
+
+
+## 2026-12-08 — terrain-reach solver boundary regressions
+
+Started from the exact PR head `3753d96d30b6e56e898ca3e29551901f36107061`. Reviewed current `main` (`2b544751c94ecbb444b94a1b557df96e5ae0aeab`), PR #18, open issues, recent Actions and the live triceratops leg/tail tests. Exact-head Godot validation and Windows Build both completed successfully on 2026-12-07 (runs #282 and #285 respectively). The Windows workflow includes the fixed 19-stop route and emits close-up frames; CI renderer is software Mesa, not target GPU evidence.
+
+Three sequential test-quality passes:
+
+1. Retained the nine reachable terrain/animal-scale combinations and exact sole-contact assertions already in the leg regression.
+2. Added explicit upper/lower clamp boundary cases for deliberately impossible terrain discontinuities. These assert deterministic clamping and intentionally do not claim exact contact outside the solver's reachable range.
+3. Added a dimensional check of the local reach formula at all three herd scales: `(1.12 + 0.6 / size) / 1.12`. During review, an initial draft incorrectly expected equal world-space reach across differently sized animals; corrected it before validation to compare against the actual dimensional formula.
+
+Changed `tests/test_triceratops_legs.gd` only for this pass. Production geometry and gameplay were not altered. The new commits are awaiting fresh Godot validation and Windows export. Do not treat the previous successful artifacts as validation of these test changes. Next: inspect the fresh limb close-up and decide whether the global vertical stretch should be replaced with a segmented joint rig; visual proportion remains an explicit acceptance gate. AAA remains unachieved; target-GPU benchmarking and independent whole-game review remain blockers.
