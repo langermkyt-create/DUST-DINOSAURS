@@ -96,7 +96,7 @@ func _initialize() -> void:
 	# greater local scale. Check the solver against its dimensional formula.
 	for size in [0.66, 0.78, 1.0]:
 		var reach: float = float(world.call("_triceratops_leg_vertical_scale", 0.4, -0.2, size))
-		var expected_reach := (1.12 + 0.6 / size) / 1.12
+		var expected_reach: float = (1.12 + 0.6 / size) / 1.12
 		if absf(reach - expected_reach) > 0.0001:
 			_fail(world, "Terrain reach must convert the world-space height delta into local leg scale; size=%.2f measured=%.4f expected=%.4f." % [size, reach, expected_reach])
 			return
