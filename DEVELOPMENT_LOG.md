@@ -770,3 +770,15 @@ Three sequential test-quality passes:
 3. Added a dimensional check of the local reach formula at all three herd scales: `(1.12 + 0.6 / size) / 1.12`. During review, an initial draft incorrectly expected equal world-space reach across differently sized animals; corrected it before validation to compare against the actual dimensional formula.
 
 Changed `tests/test_triceratops_legs.gd` only for this pass. Production geometry and gameplay were not altered. The new commits are awaiting fresh Godot validation and Windows export. Do not treat the previous successful artifacts as validation of these test changes. Next: inspect the fresh limb close-up and decide whether the global vertical stretch should be replaced with a segmented joint rig; visual proportion remains an explicit acceptance gate. AAA remains unachieved; target-GPU benchmarking and independent whole-game review remain blockers.
+
+
+## 2026-12-09 — repair GDScript parse failure in terrain-reach regression
+
+Continued from the exact PR #18 merge-check failure. Godot validation #284 and Windows Build #287 both checked out synthetic merge commit `00d1311ae2ca81aa34250db70b23f0eb58c639cf` (PR head `f5cb4dca` merged into main `2b544751`) and failed before tests or export. The concrete parser error was `Cannot infer the type of "expected_reach"` at `tests/test_triceratops_legs.gd:99`. The Windows workflow failed at script validation for the same reason; no gameplay capture or executable was produced.
+
+Three sequential corrective passes:
+1. **Parser repair:** explicitly typed `expected_reach` as `float`, avoiding inference from a dynamically typed expression in Godot 4.4.1.
+2. **Dimensional regression hardening:** calculate the expected local drop separately, reconstruct the world-space drop from the generated local reach scale and animal scale, and assert finite/clamped reach plus the reconstructed world-space distance. This tests the actual scale conversion rather than only duplicating the expected expression.
+3. **Evidence/continuation:** recorded the exact failing merge SHA, error location, failed workflow IDs, absence of fresh artifacts, and the requirement to rerun both workflows on the new exact head.
+
+Commits: `1114501d` (explicit float type), `70554463` (reconstructed world-space reach assertion), followed by this log entry. No production geometry, gameplay, or protected assets were changed. Godot is not installed in the authoring environment; fresh engine parsing, regression execution, Windows export and rendered close-up remain pending GitHub Actions. AAA remains **not achieved**.
