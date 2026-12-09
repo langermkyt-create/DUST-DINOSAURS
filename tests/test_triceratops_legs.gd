@@ -96,9 +96,14 @@ func _initialize() -> void:
 	# greater local scale. Check the solver against its dimensional formula.
 	for size in [0.66, 0.78, 1.0]:
 		var reach: float = float(world.call("_triceratops_leg_vertical_scale", 0.4, -0.2, size))
-		var expected_reach: float = (1.12 + 0.6 / size) / 1.12
-		if absf(reach - expected_reach) > 0.0001:
-			_fail(world, "Terrain reach must convert the world-space height delta into local leg scale; size=%.2f measured=%.4f expected=%.4f." % [size, reach, expected_reach])
+		var expected_local_drop: float = 1.12 + 0.6 / size
+		var expected_reach: float = expected_local_drop / 1.12
+		var reconstructed_world_drop: float = (1.12 * reach) * size
+		if not is_finite(reach) or reach < 0.75 or reach > 2.5:
+			_fail(world, "Terrain reach must remain finite and within the authored clamp; size=%.2f measured=%.4f." % [size, reach])
+			return
+		if absf(reach - expected_reach) > 0.0001 or absf(reconstructed_world_drop - (1.12 * size + 0.6)) > 0.0001:
+			_fail(world, "Terrain reach must preserve the world-space height delta after local scaling; size=%.2f measured=%.4f expected=%.4f reconstructed_drop=%.4f." % [size, reach, expected_reach, reconstructed_world_drop])
 			return
 	print("Triceratops leg regression passed: fore/hind lofts, toe/claw geometry, nine exact-contact cases, both reach clamps and scale-invariant world-space reach.")
 	pivot.free()
