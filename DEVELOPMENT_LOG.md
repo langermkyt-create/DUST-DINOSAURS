@@ -797,3 +797,17 @@ Three sequential review passes were completed:
 3. **Artifact and evidence audit:** downloaded the run #285 artifact. GitHub reports one unexpired artifact, DUST-DINOSAURS-Windows (34,099,519 bytes, SHA-256 c0a83e9fab2dfece6977fec20df87403d807a17246f82522b8de4342b9b32bba); the ZIP contains only DUST & DINOSAURS.exe. It does not contain a preview video or diagnostic PNGs, so this run cannot support a new visual inspection. Do not claim that the limb proportions were visually accepted. The CI runner is ubuntu-latest; no target-GPU performance evidence is present.
 
 No production geometry, gameplay or external assets were changed in this pass. AAA remains **not achieved**. Next work should add a deterministic, side-on limb close-up to the Windows artifact (or restore the diagnostics bundle), inspect the actual rendered leg proportions, and only then decide whether the global vertical stretch must be replaced with segment/joint-aware articulation. Target-GPU benchmarking, the full weather/lighting and settlement control-scene matrix, and independent whole-game visual evaluation remain open blockers.
+
+
+
+## 2026-12-12 — harden terrain reach input and correct evidence lineage
+
+Three sequential passes on the existing PR #18 branch:
+
+1. **Solver guard:** inspected `_triceratops_leg_vertical_scale()`. Its previous `maxf(animal_scale, 0.001)` prevented division by zero but converted zero/negative animal scales into extreme reach requests before clamping. The solver now returns neutral scale 1.0 for non-finite terrain heights, non-finite animal scale, or animal scale <= 0.001. Valid positive scales retain the existing dimensional formula and 0.75–2.5 safety clamp.
+2. **Regression:** added explicit zero and negative animal-scale cases, requiring a finite neutral result. Existing nine contact cases, two terrain clamps, three valid herd-scale dimensional checks, topology and toe/claw checks remain unchanged.
+3. **Evidence lineage:** verified the exact PR branch against Actions artifact metadata. The 2026-12-06 Windows Build #282 and Godot validation #279 both ran on `bf6c26ab18139ec3c3f70b91f9f9405924850106`, not the previously reported `136a6c5c`. Both jobs passed. The Windows run uploaded a 38,638,110-byte executable artifact, a gameplay-preview MP4 (6,459,630 bytes), and preview diagnostics (6,149,079 bytes); these are pre-guard captures and must not be presented as validation of today's changes. Correct the earlier 2026-12-11 entry's head/artifact statement: its referenced #285 run belongs to a different historical branch state and is not the latest PR #18 evidence.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_legs.gd`, and this log. Commits: `dd17d6d3` (solver guard), `0fc7e136` (regression). GitHub Actions should validate the new branch head after this update. No local Godot runtime is available here, so today's new cases are not yet executed. The existing #279/#282 results prove only the pre-guard head. No visual inspection of today's code is claimed.
+
+Next: inspect exact-head CI and preview artifacts, then view the same herd-limb close-up. The current whole-leg vertical scaling remains provisional until rendered proportions are accepted; if visibly distorted, replace it with a segment/joint-aware rig rather than weakening the containment/contact tests. Target-GPU performance, full fixed-scene matrix and independent whole-game visual review remain blockers. AAA is **not achieved**; no third-party or protected RDR2 assets were added.
