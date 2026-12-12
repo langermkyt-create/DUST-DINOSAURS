@@ -92,6 +92,12 @@ func _initialize() -> void:
 		if absf(extreme_scale - expected_limit) > 0.0001:
 			_fail(world, "Extreme terrain reach must clamp deterministically; root=%.2f ground=%.2f measured=%.3f expected=%.2f." % [extreme_case.x, extreme_case.y, extreme_scale, expected_limit])
 			return
+	# Invalid animal scales are rejected with a neutral, finite transform.
+	for invalid_scale in [0.0, -0.5]:
+		var safe_scale: float = float(world.call("_triceratops_leg_vertical_scale", 0.4, -0.2, invalid_scale))
+		if not is_finite(safe_scale) or absf(safe_scale - 1.0) > 0.0001:
+			_fail(world, "Degenerate animal scales must not produce an unbounded terrain reach; input=%.2f result=%.4f." % [invalid_scale, safe_scale])
+			return
 	# At a fixed world-space height difference, smaller herd animals need
 	# greater local scale. Check the solver against its dimensional formula.
 	for size in [0.66, 0.78, 1.0]:
