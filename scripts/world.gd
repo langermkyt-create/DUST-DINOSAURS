@@ -2583,7 +2583,12 @@ func _triceratops_leg_vertical_scale(root_height: float, ground_height: float, a
 	# The loft sole is at -1.12. Stretch the complete leg assembly vertically
 	# around its anchored root so uneven terrain does not pull the cap out of
 	# the body envelope. Clamp pathological terrain discontinuities safely.
-	var scale := (1.12 + (root_height - ground_height) / maxf(animal_scale, 0.001)) / 1.12
+	# Invalid or degenerate transforms must not create an enormous reach scale.
+	if not is_finite(root_height) or not is_finite(ground_height):
+		return 1.0
+	if not is_finite(animal_scale) or animal_scale <= 0.001:
+		return 1.0
+	var scale := (1.12 + (root_height - ground_height) / animal_scale) / 1.12
 	return clampf(scale, 0.75, 2.5)
 
 func _build_triceratops_toes(pivot: Node3D, shadow: Material, horn: Material) -> void:
