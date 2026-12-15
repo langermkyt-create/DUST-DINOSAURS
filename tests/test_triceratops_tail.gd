@@ -51,6 +51,8 @@ func _initialize() -> void:
 		return
 	if not _verify_root_tangent_continuity(world, first_body, first_tail):
 		return
+	if not _verify_tail_taper(world, first_tail):
+		return
 
 	print("Triceratops tail boundary regression passed: both scaled/yawed animals share an exact 28-vertex open boundary with matched normals, bounded sway and per-animal hide materials.")
 	world.free()
@@ -178,3 +180,26 @@ func _fail(world: Node3D, message: String) -> void:
 		world.free()
 	push_error(message)
 	quit(1)
+
+
+func _verify_tail_taper(world: Node3D, tail: MeshInstance3D) -> bool:
+	var vertices: PackedVector3Array = tail.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var levels := _unique_ring_levels(vertices)
+	var previous_radius := INF
+	var middle_radius := 0.0
+	for ring_index in range(levels.size()):
+		var profile := _ring_profile(vertices, levels[ring_index])
+		if profile.is_empty():
+			_fail(world, "Every tail loft level must contain one complete 28-vertex ring.")
+			return false
+		var radius: float = profile["radius"]
+		if radius > previous_radius + 0.0001:
+			_fail(world, "Tail loft radius must taper monotonically toward the tip.")
+			return false
+		if ring_index == 7:
+			middle_radius = radius
+		previous_radius = radius
+	if middle_radius <= 0.19:
+		_fail(world, "Mid-tail loft must retain enough volume to avoid a prematurely needle-like silhouette.")
+		return false
+	return true
