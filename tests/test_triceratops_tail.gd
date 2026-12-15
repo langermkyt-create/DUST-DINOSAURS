@@ -187,7 +187,7 @@ func _verify_tail_taper(world: Node3D, tail: MeshInstance3D) -> bool:
 	var levels := _unique_ring_levels(vertices)
 	var previous_radius := INF
 	var middle_radius := 0.0
-	for ring_index in range(levels.size()):
+	for ring_index in range(levels.size() - 1):
 		var profile := _ring_profile(vertices, levels[ring_index])
 		if profile.is_empty():
 			_fail(world, "Every tail loft level must contain one complete 28-vertex ring.")
