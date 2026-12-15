@@ -829,3 +829,16 @@ Three sequential review passes were completed against the exact branch-head buil
 Evidence lineage correction: the #289 and #292 results are the first successful exact-head runs for `cdd3995a`; the older #279/#282 results belong to `bf6c26ab` and must not be used to validate the later solver guard. The #292 preview and diagnostics are current for `cdd3995a`. The 17-stop preview route completed in 57.59 seconds and produced the limb/tail close-ups, saloon interior and rock frames.
 
 No production geometry was changed in this review because the screenshots expose a clear art/rigging problem that should be addressed deliberately rather than patched with arbitrary primitive additions. Updated this log with the exact evidence and a specific continuation gate. AAA remains **not achieved**. Target-GPU frame-time/memory measurements, a complete fixed-scene weather/time-of-day matrix, and independent whole-game visual evaluation remain outstanding. No third-party or protected RDR2 assets were introduced.
+
+
+## 2026-12-15 — soften the triceratops tail taper
+
+Continued PR #18 from its live head after checking main, the open PR, CI history and the prior exact-head visual review. The previous diagnostics identified a long tail that read as a thin wedge. The body/tail open-ring weld, 28-vertex normal matching, 16 longitudinal rings and root tangent checks were already in place; this pass changes only the longitudinal radius profile, not the pelvis attachment datum or shared boundary.
+
+Three sequential passes:
+
+1. **Tail geometry:** softened the procedural radius exponent from 1.35 to 1.20. The root radius and first-order taper remain close to the existing pelvis tangent tolerance, while more volume is retained through the middle of the tail. Geometry remains original procedural content.
+2. **Regression:** extended `test_triceratops_tail.gd` to check complete loft rings, monotonically decreasing radius and a minimum mid-tail profile radius. The capped tip center is intentionally excluded from ring-only measurements. Existing exact boundary, normal, material-sharing, scale/yaw and sway checks remain intact.
+3. **Test correction and evidence gate:** corrected the ring iteration to exclude the merged cap-center vertex at the terminal Z plane; this avoids treating the cap as a 28-vertex loft ring. CI must now execute the updated regression and Windows export, then produce a fresh fixed-route tail close-up before the change can be visually accepted.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_tail.gd`, and this log. Commits: `ad0daf4c`, `9ba055d4`, `fd19092d`. No local Godot runtime or target GPU is available in this authoring environment, so no local test, export, rendered image, or performance improvement is claimed. AAA remains **not achieved**. Continue by inspecting exact-head Godot validation and Windows preview artifacts; if the taper regression or root-tangent tolerance fails, correct the profile rather than weakening attachment tests.
