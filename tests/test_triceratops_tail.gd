@@ -199,7 +199,7 @@ func _verify_tail_taper(world: Node3D, tail: MeshInstance3D) -> bool:
 		if ring_index == 7:
 			middle_radius = radius
 		previous_radius = radius
-	if middle_radius <= 0.19:
-		_fail(world, "Mid-tail loft must retain enough volume to avoid a prematurely needle-like silhouette.")
+	if middle_radius <= 0.24:
+		_fail(world, "Mid-tail loft must retain a visibly full profile instead of collapsing into a long needle-like wedge.")
 		return false
 	return true
