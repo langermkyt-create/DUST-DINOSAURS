@@ -842,3 +842,16 @@ Three sequential passes:
 3. **Test correction and evidence gate:** corrected the ring iteration to exclude the merged cap-center vertex at the terminal Z plane; this avoids treating the cap as a 28-vertex loft ring. CI must now execute the updated regression and Windows export, then produce a fresh fixed-route tail close-up before the change can be visually accepted.
 
 Changed files: `scripts/world.gd`, `tests/test_triceratops_tail.gd`, and this log. Commits: `ad0daf4c`, `9ba055d4`, `fd19092d`. No local Godot runtime or target GPU is available in this authoring environment, so no local test, export, rendered image, or performance improvement is claimed. AAA remains **not achieved**. Continue by inspecting exact-head Godot validation and Windows preview artifacts; if the taper regression or root-tangent tolerance fails, correct the profile rather than weakening attachment tests.
+
+
+## 2026-12-16 — restore mid-tail volume after preview inspection
+
+Inspected the exact-head #297 diagnostics artifact from commit a876d8d78fab23d76d3e4a2a0b773a667f9c5bb1. The actual `preview-herd-tail-close.png` confirms that the pelvis seam is attached, but the long middle section still reads as a flat, narrow wedge; the limb close-up also shows hard visual segmentation at the upper leg transitions. The previous #294 Godot validation and #297 Windows export succeeded on that pre-change head, and #297 uploaded Windows, Gameplay Preview and Preview Diagnostics artifacts.
+
+Three sequential implementation passes on the same PR branch:
+
+1. **Tail profile:** add a restrained `sin(PI*t)^2` midsection fullness envelope (25% maximum). It has zero derivative at the root and tip, preserving the existing pelvis boundary and first-order root tangent while retaining more volume through the middle.
+2. **Regression:** raise the minimum measured mid-tail radius from 0.19 m to 0.24 m. Existing monotonic taper, 28-vertex boundary, normal matching, root tangent, per-animal material and bounded-sway checks remain in place.
+3. **Evidence gate:** record the inspected artifact and distinguish pre-change CI from validation still required for the new head. The next Godot validation and Windows preview must pass, and the newly captured fixed-route tail close-up must be visually inspected before accepting the shape.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_tail.gd`, and this log. The geometry and test commits are `998a3c0b` and `23b4cf64`; this entry records the review gate. No claim is made that the new geometry has rendered or passed CI yet. AAA remains **not achieved**; limb emergence, skin response, environment art, target-GPU performance and independent whole-game evaluation remain open.
