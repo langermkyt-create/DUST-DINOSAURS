@@ -855,3 +855,11 @@ Three sequential implementation passes on the same PR branch:
 3. **Evidence gate:** record the inspected artifact and distinguish pre-change CI from validation still required for the new head. The next Godot validation and Windows preview must pass, and the newly captured fixed-route tail close-up must be visually inspected before accepting the shape.
 
 Changed files: `scripts/world.gd`, `tests/test_triceratops_tail.gd`, and this log. The geometry and test commits are `998a3c0b` and `23b4cf64`; this entry records the review gate. No claim is made that the new geometry has rendered or passed CI yet. AAA remains **not achieved**; limb emergence, skin response, environment art, target-GPU performance and independent whole-game evaluation remain open.
+
+
+## 2026-12-17 — Tail tangent regression correction
+
+- Audited PR #18 at head `d06c99cb3d3167b9c26995587e846281efaade12` and inspected Godot validation run #296.
+- The new tail test failed at the shared pelvis boundary: measured radial slopes were `-0.2153` (pelvis) and `-0.1683` (tail). The fuller-midsection exponent `1.20` changed the root derivative, contrary to the earlier comment.
+- Calibrated the tail taper exponent to `1.535` so the zero-slope fullness envelope can add midsection volume without changing the intended first-order boundary profile; tightened the regression tolerance from `0.025` to `0.005`.
+- Pending fresh Godot validation, Windows export, and a new preview capture. No visual acceptance is claimed until the new render is inspected.
