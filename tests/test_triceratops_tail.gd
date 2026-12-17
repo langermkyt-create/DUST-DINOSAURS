@@ -134,7 +134,7 @@ func _verify_root_tangent_continuity(world: Node3D, body: MeshInstance3D, tail: 
 	var tail_radius_slope: float = (tail_next["radius"] - tail_root["radius"]) / tail_dz
 	var body_center_slope: float = (body_end["center_y"] - body_previous["center_y"]) / body_dz
 	var tail_center_slope: float = (tail_next["center_y"] - tail_root["center_y"]) / tail_dz
-	if absf(body_radius_slope - tail_radius_slope) > 0.025:
+	if absf(body_radius_slope - tail_radius_slope) > 0.005:
 		_fail(world, "Pelvis and tail radial taper derivatives must match at the shared root; measured slopes: %.4f vs %.4f." % [body_radius_slope, tail_radius_slope])
 		return false
 	if absf(body_center_slope - tail_center_slope) > 0.006:
