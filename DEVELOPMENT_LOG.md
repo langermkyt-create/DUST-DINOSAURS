@@ -863,3 +863,16 @@ Changed files: `scripts/world.gd`, `tests/test_triceratops_tail.gd`, and this lo
 - The new tail test failed at the shared pelvis boundary: measured radial slopes were `-0.2153` (pelvis) and `-0.1683` (tail). The fuller-midsection exponent `1.20` changed the root derivative, contrary to the earlier comment.
 - Calibrated the tail taper exponent to `1.535` so the zero-slope fullness envelope can add midsection volume without changing the intended first-order boundary profile; tightened the regression tolerance from `0.025` to `0.005`.
 - Pending fresh Godot validation, Windows export, and a new preview capture. No visual acceptance is claimed until the new render is inspected.
+
+
+## 2026-12-18 — restore the triceratops mid-tail silhouette after CI regression
+
+Reviewed the current main, PR #18, open issues, exact-head CI and the Windows preview artifact for branch head `bdcd17fd`. Godot validation #50118022761 imported the project and passed the body, leg, limb-emergence, loft-smoothing, head, gait and frill regressions, then failed `test_triceratops_tail.gd`: the measured mid-tail radius did not exceed 0.24 m. The Windows build #50118022815 succeeded and produced executable, preview and diagnostics artifacts, but its success does not override the failed validation.
+
+Three sequential corrective passes on the existing PR branch:
+
+1. **Profile correction:** reduced the tapered-tail exponent from 1.535 to 1.35. This restores volume through the middle while keeping the same zero-slope fullness envelope at both ends; the root tangent remains close to the pelvis profile.
+2. **Numerical regression:** retain the 0.24 m minimum and additionally compare the measured seventh ring against the authored 1.35-power profile within 3 mm. The failure message now reports measured and expected radii rather than only a generic wedge warning.
+3. **Evidence and acceptance gate:** record the exact failed check, the successful-but-not-validating Windows artifact, and the requirement to rerun both workflows and inspect the new fixed-route close-up on the corrective head.
+
+The corrective source/test/log commits are on this branch. No new Godot test, Windows export, or post-fix render has yet run for these commits. AAA remains not achieved; software-renderer captures and target-GPU performance/independent whole-game evaluation remain blockers.
