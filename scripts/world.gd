@@ -2765,7 +2765,7 @@ func _make_tapered_tail_mesh(length: float, base_radius: float, upward_curve: fl
 		# Add a smooth mid-tail fullness envelope with zero slope at both ends.
 		# This thickens the long wedge-like middle without moving the pelvis seam
 		# or changing the first-order root tangent measured by the attachment test.
-		var midsection_fullness := 1.0 + 0.25 * pow(sin(PI * t), 2.0)
+		var midsection_fullness := 1.0 + 0.42 * pow(sin(PI * t), 2.0)
 		var radius := maxf(base_radius * pow(1.0 - t, 1.35) * midsection_fullness, 0.012)
 		var center := Vector3(0.0, upward_curve * sin(t * PI * 0.8), length * t)
 		var ring := PackedVector3Array()
