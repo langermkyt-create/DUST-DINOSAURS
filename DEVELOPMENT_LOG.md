@@ -876,3 +876,8 @@ Three sequential corrective passes on the existing PR branch:
 3. **Evidence and acceptance gate:** record the exact failed check, the successful-but-not-validating Windows artifact, and the requirement to rerun both workflows and inspect the new fixed-route close-up on the corrective head.
 
 The corrective source/test/log commits are on this branch. No new Godot test, Windows export, or post-fix render has yet run for these commits. AAA remains not achieved; software-renderer captures and target-GPU performance/independent whole-game evaluation remain blockers.
+
+
+## 2026-12-19 — recover mid-tail volume while preserving the pelvis tangent
+
+The exact-head Godot validation #300 failed in the triceratops tail regression; Windows Build #303 passed but is not a substitute for the failed validation. The test job stopped at the tail step, so later environment tests did not execute. The earlier 1.35 taper exponent restored the measured mid-tail radius but moved the root radial derivative away from the pelvis value calibrated at exponent 1.535. Reworked the independent fullness envelope instead: retain exponent 1.35 for the minimum-volume constraint and raise the zero-derivative midsection fullness amplitude from 0.25 to 0.42. Since sin²(PI*t) has zero derivative at t=0 and t=1, this adds mid-tail volume without changing the analytic root derivative. Updated the exact seventh-ring expected-radius regression to use the same authored amplitude and retained the 3 mm measurement tolerance. This is a source/math correction only; fresh Godot validation and Windows preview on the new exact head are still required. No post-fix render has been inspected. AAA remains unachieved.
