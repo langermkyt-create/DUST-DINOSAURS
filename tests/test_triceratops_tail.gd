@@ -199,7 +199,8 @@ func _verify_tail_taper(world: Node3D, tail: MeshInstance3D) -> bool:
 		if ring_index == 7:
 			middle_radius = radius
 		previous_radius = radius
-	var expected_middle_radius := 0.46 * pow(1.0 - 7.0 / 15.0, 1.35) * (1.0 + 0.42 * pow(sin(PI * 7.0 / 15.0), 2.0))
+	var fullness_t := (7.0 / 15.0 - 1.0 / 15.0) / (14.0 / 15.0)
+	var expected_middle_radius := 0.46 * pow(1.0 - 7.0 / 15.0, 1.35) * (1.0 + 0.42 * pow(sin(PI * fullness_t), 2.0))
 	if middle_radius <= 0.24 or absf(middle_radius - expected_middle_radius) > 0.003:
 		_fail(world, "Mid-tail loft must preserve the authored full profile; measured %.4f m, expected %.4f m." % [middle_radius, expected_middle_radius])
 		return false
