@@ -881,3 +881,16 @@ The corrective source/test/log commits are on this branch. No new Godot test, Wi
 ## 2026-12-19 — recover mid-tail volume while preserving the pelvis tangent
 
 The exact-head Godot validation #300 failed in the triceratops tail regression; Windows Build #303 passed but is not a substitute for the failed validation. The test job stopped at the tail step, so later environment tests did not execute. The earlier 1.35 taper exponent restored the measured mid-tail radius but moved the root radial derivative away from the pelvis value calibrated at exponent 1.535. Reworked the independent fullness envelope instead: retain exponent 1.35 for the minimum-volume constraint and raise the zero-derivative midsection fullness amplitude from 0.25 to 0.42. Since sin²(PI*t) has zero derivative at t=0 and t=1, this adds mid-tail volume without changing the analytic root derivative. Updated the exact seventh-ring expected-radius regression to use the same authored amplitude and retained the 3 mm measurement tolerance. This is a source/math correction only; fresh Godot validation and Windows preview on the new exact head are still required. No post-fix render has been inspected. AAA remains unachieved.
+
+
+## 2026-12-20 — preserve the discrete pelvis tangent before mid-tail fullness
+
+Reviewed exact-head Godot validation #50516267620 for `7fc7e589`. Body, leg, limb-emergence, loft-smoothing, head, gait and frill tests passed; the tail regression then failed with measured root radial slopes `-0.2153` (pelvis) and `-0.1753` (tail). The 0.42 `sin²(PI*t)` envelope has zero analytic derivative at the root, but the mesh/test use finite rings: its value at the first non-root ring changes the measured secant slope. The earlier comment incorrectly treated the analytic derivative as sufficient evidence for the discrete mesh.
+
+Three sequential corrective passes:
+
+1. **Mesh profile:** retain the 1.35 taper exponent and 0.42 fullness amplitude, but remap the fullness envelope to start at the first non-root ring. The first pelvis-to-tail interval therefore remains on the unmodified taper, matching the test's discrete root-slope measurement; the envelope then fills the middle.
+2. **Regression expectation:** calculate the seventh-ring expected radius from the same delayed envelope, retaining the 0.24 m minimum, 3 mm profile tolerance, monotonic taper, shared 28-vertex boundary and tangent checks.
+3. **Evidence record:** document why the prior analytic argument was insufficient and require exact-head Godot validation, Windows export and a fresh tail close-up before visual acceptance.
+
+This change is source/math-derived, not yet validated by Godot. No post-fix render is available. AAA remains unachieved; software-renderer evidence, target-GPU performance and independent whole-game review remain outstanding.
