@@ -894,3 +894,17 @@ Three sequential corrective passes:
 3. **Evidence record:** document why the prior analytic argument was insufficient and require exact-head Godot validation, Windows export and a fresh tail close-up before visual acceptance.
 
 This change is source/math-derived, not yet validated by Godot. No post-fix render is available. AAA remains unachieved; software-renderer evidence, target-GPU performance and independent whole-game review remain outstanding.
+
+
+## 2026-12-23 — exact-head visual review and proximal-cap regression
+
+Reviewed the actual diagnostic ZIP from Windows Build #308 for head `5fcbe66d2a506e7965dec4c1152845e0f514425b` (created 2026-12-22 17:07 UTC). Godot validation #305 and Windows Build #308 both completed successfully. Inspected the 1280×720 tail close-up, limb close-up, sandstone close-up and saloon interior.
+
+Three passes:
+1. **Animal visual review:** tail/pelvis gap is not visible in the reviewed side frame, but the proximal limb roots still show hard cap/shading boundaries and narrow dark gaps. A width-only body-envelope assertion does not prove that the entire closed cap perimeter is buried.
+2. **Regression strengthening:** extended `tests/test_triceratops_limb_emergence.gd` to sample every proximal cap perimeter vertex against the local torso loft cross-section. The test now rejects cap vertices reaching the torso envelope boundary, in addition to the existing minimum 45 mm width margin, broad root, anchored datum and terrain-scaled reach checks. This is a conservative geometric containment guard, not a substitute for rendered visual review.
+3. **Environment/evidence review:** documented the broad flat-topped faceted sandstone silhouette, repeated soil response, sparse repeated vegetation and sparse saloon interior in `quality-reviews/2026-12-23-fixed-route-review.md`. These become subsequent art priorities after the limb seam.
+
+The regression change is committed as `420603d3dee111441f539d8405e64feb25fa79d3`. It is the current PR #18 head; no workflow run is visible for this exact new head yet. The prior successful #305/#308 results apply only to `5fcbe66d`, not to the new assertion. Do not merge until the new head passes Godot validation and Windows export and the updated limb close-up is inspected.
+
+The reviewed CI renderer is Mesa llvmpipe/OpenGL Compatibility, not target hardware. AAA remains **not achieved**; target-GPU performance, full weather/lighting and world-scene coverage, and independent whole-game visual evaluation remain open.
