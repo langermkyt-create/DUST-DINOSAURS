@@ -40,6 +40,13 @@ func _initialize() -> void:
 		if body_half_width <= 0.0:
 			_fail(world, "The shoulder/hip barrel must cover the limb-root cap; leg=%s pivot=%s cap_y=%.4f body_slice_half_width=%.4f m." % [pivot.name, str(pivot.position), root_top_y, body_half_width])
 			return
+		# The old width-only margin could pass while the closed proximal cap
+		# still protruded through the front/rear or lower contour of the torso.
+		# Check every cap perimeter vertex against the local loft ellipse.
+		var cap_checks := _verify_root_cap_inside_body(body_vertices, leg_vertices, pivot)
+		if cap_checks < 12:
+			_fail(world, "Every proximal cap perimeter must be sampled against the torso loft; leg=%s checked=%d." % [pivot.name, cap_checks])
+			return
 		var margin := body_half_width - absf(pivot.position.x) - root_radius
 		minimum_margin = minf(minimum_margin, margin)
 		if margin < 0.045:
@@ -52,6 +59,47 @@ func _initialize() -> void:
 	print("Triceratops limb emergence regression passed: four broad roots remain embedded beneath the lofted shoulder/hip shell; minimum measured margin %.3f m." % minimum_margin)
 	world.free()
 	quit(0)
+
+
+func _verify_root_cap_inside_body(body_vertices: PackedVector3Array, leg_vertices: PackedVector3Array, pivot: Node3D) -> int:
+	var checked := 0
+	for vertex in leg_vertices:
+		if absf(vertex.y - 0.04) > 0.0001:
+			continue
+		var world_local := Vector3(vertex.x, pivot.position.y + vertex.y * pivot.scale.y,
+			pivot.position.z + vertex.z)
+		var nearest_z := 0.0
+		var nearest_distance := INF
+		for body_vertex in body_vertices:
+			var distance := absf(body_vertex.z - world_local.z)
+			if distance < nearest_distance:
+				nearest_distance = distance
+				nearest_z = body_vertex.z
+		var ring: Array[Vector3] = []
+		for body_vertex in body_vertices:
+			if absf(body_vertex.z - nearest_z) <= 0.001:
+				ring.append(body_vertex)
+		if ring.size() < 24:
+			return 0
+		var center_y := 0.0
+		var half_width := 0.0
+		var min_y := INF
+		var max_y := -INF
+		for body_vertex in ring:
+			center_y += body_vertex.y
+			half_width = maxf(half_width, absf(body_vertex.x))
+			min_y = minf(min_y, body_vertex.y)
+			max_y = maxf(max_y, body_vertex.y)
+		center_y /= float(ring.size())
+		var half_height := (max_y - min_y) * 0.5
+		if half_width <= 0.0001 or half_height <= 0.0001:
+			return 0
+		var normalized_x := world_local.x / half_width
+		var normalized_y := (world_local.y - center_y) / half_height
+		if normalized_x * normalized_x + normalized_y * normalized_y >= 0.96:
+			return 0
+		checked += 1
+	return checked
 
 
 func _root_radius_x(vertices: PackedVector3Array) -> float:
