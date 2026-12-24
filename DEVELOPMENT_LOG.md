@@ -908,3 +908,16 @@ Three passes:
 The regression change is committed as `420603d3dee111441f539d8405e64feb25fa79d3`. It is the current PR #18 head; no workflow run is visible for this exact new head yet. The prior successful #305/#308 results apply only to `5fcbe66d`, not to the new assertion. Do not merge until the new head passes Godot validation and Windows export and the updated limb close-up is inspected.
 
 The reviewed CI renderer is Mesa llvmpipe/OpenGL Compatibility, not target hardware. AAA remains **not achieved**; target-GPU performance, full weather/lighting and world-scene coverage, and independent whole-game visual evaluation remain open.
+
+
+## 2026-12-24 — correct limb-cap containment coordinates
+
+Resumed from the live PR #18 head `420603d3dee111441f539d8405e64feb25fa79d3` after checking `main` (`2b544751c94ecbb444b94a1b557df96e5ae0aeab`), the open PR, exact-head Actions and prior evidence. The latest limb-cap regression introduced on 2026-12-23 measured each cap vertex using its limb-local X coordinate without adding the pivot's left/right offset. Since the pivots are at X = ±0.60 m, this could falsely classify both caps as centered beneath the torso and was not a valid full-perimeter containment test.
+
+Three sequential passes:
+
+1. **Coordinate-space correction:** transform each cap vertex with `pivot.transform * vertex` into the animal-local frame before comparing it with the body loft. This includes the pivot translation, vertical reach scale and any local rotation/scale, while the mesh child is authored at zero local transform.
+2. **Cross-section correction:** compute both X and Y centers of the sampled torso ring and normalize the transformed cap point relative to that center. The previous helper centered only the Y axis; the new ellipse test now uses the measured cross-section center in both dimensions.
+3. **Evidence and acceptance gate:** preserve the existing four-limb, 45 mm lateral burial, broad-root and anchored-datum checks. Record that the latest Windows Build #310 succeeded and uploaded preview/diagnostic artifacts for the pre-correction head, while Godot validation #307 was cancelled before installation/import and ran no tests. Fresh Godot validation, Windows export and a new limb close-up are required on the corrected head.
+
+Changed file: `tests/test_triceratops_limb_emergence.gd`. Commit: `d5fe0e66778bc32eb6f65680333eb563e11801c4`. No local Godot runtime is available in this authoring environment, so the new regression has not been executed here. The prior #310 Windows preview is not evidence for the coordinate correction. AAA remains **not achieved**; CI still uses Mesa llvmpipe and there is no target-GPU benchmark or independent whole-game art evaluation.
