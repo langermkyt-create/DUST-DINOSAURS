@@ -40,9 +40,10 @@ func _initialize() -> void:
 		if body_half_width <= 0.0:
 			_fail(world, "The shoulder/hip barrel must cover the limb-root cap; leg=%s pivot=%s cap_y=%.4f body_slice_half_width=%.4f m." % [pivot.name, str(pivot.position), root_top_y, body_half_width])
 			return
-		# The old width-only margin could pass while the closed proximal cap
-		# still protruded through the front/rear or lower contour of the torso.
-		# Check every cap perimeter vertex against the local loft ellipse.
+		# Check the complete cap perimeter in the animal's local frame. Using
+		# pivot.transform includes the non-zero left/right root offset, scale,
+		# and any future local articulation; omitting the root X offset makes
+		# both sides appear falsely centered beneath the torso.
 		var cap_checks := _verify_root_cap_inside_body(body_vertices, leg_vertices, pivot)
 		if cap_checks < 12:
 			_fail(world, "Every proximal cap perimeter must be sampled against the torso loft; leg=%s checked=%d." % [pivot.name, cap_checks])
@@ -66,12 +67,13 @@ func _verify_root_cap_inside_body(body_vertices: PackedVector3Array, leg_vertice
 	for vertex in leg_vertices:
 		if absf(vertex.y - 0.04) > 0.0001:
 			continue
-		var world_local := Vector3(vertex.x, pivot.position.y + vertex.y * pivot.scale.y,
-			pivot.position.z + vertex.z)
+		# Transform from limb-mesh local space into the animal's local space.
+		# This is essential because left/right pivots are centered at +/-0.60 m.
+		var body_local: Vector3 = pivot.transform * vertex
 		var nearest_z := 0.0
 		var nearest_distance := INF
 		for body_vertex in body_vertices:
-			var distance := absf(body_vertex.z - world_local.z)
+			var distance := absf(body_vertex.z - body_local.z)
 			if distance < nearest_distance:
 				nearest_distance = distance
 				nearest_z = body_vertex.z
@@ -81,21 +83,24 @@ func _verify_root_cap_inside_body(body_vertices: PackedVector3Array, leg_vertice
 				ring.append(body_vertex)
 		if ring.size() < 24:
 			return 0
+		var center_x := 0.0
 		var center_y := 0.0
 		var half_width := 0.0
 		var min_y := INF
 		var max_y := -INF
 		for body_vertex in ring:
+			center_x += body_vertex.x
 			center_y += body_vertex.y
 			half_width = maxf(half_width, absf(body_vertex.x))
 			min_y = minf(min_y, body_vertex.y)
 			max_y = maxf(max_y, body_vertex.y)
+		center_x /= float(ring.size())
 		center_y /= float(ring.size())
 		var half_height := (max_y - min_y) * 0.5
 		if half_width <= 0.0001 or half_height <= 0.0001:
 			return 0
-		var normalized_x := world_local.x / half_width
-		var normalized_y := (world_local.y - center_y) / half_height
+		var normalized_x := (body_local.x - center_x) / half_width
+		var normalized_y := (body_local.y - center_y) / half_height
 		if normalized_x * normalized_x + normalized_y * normalized_y >= 0.96:
 			return 0
 		checked += 1
