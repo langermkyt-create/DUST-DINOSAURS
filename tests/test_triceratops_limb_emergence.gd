@@ -44,7 +44,8 @@ func _initialize() -> void:
 		# pivot.transform includes the non-zero left/right root offset, scale,
 		# and any future local articulation; omitting the root X offset makes
 		# both sides appear falsely centered beneath the torso.
-		var cap_checks := _verify_root_cap_inside_body(body_vertices, leg_vertices, pivot)
+		var body_indices: PackedInt32Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
+		var cap_checks := _verify_root_cap_inside_body(body_vertices, body_indices, leg_vertices, pivot)
 		if cap_checks < 12:
 			_fail(world, "Every proximal cap perimeter must be sampled against the torso loft; leg=%s checked=%d." % [pivot.name, cap_checks])
 			return
@@ -62,49 +63,49 @@ func _initialize() -> void:
 	quit(0)
 
 
-func _verify_root_cap_inside_body(body_vertices: PackedVector3Array, leg_vertices: PackedVector3Array, pivot: Node3D) -> int:
+func _verify_root_cap_inside_body(body_vertices: PackedVector3Array, body_indices: PackedInt32Array, leg_vertices: PackedVector3Array, pivot: Node3D) -> int:
 	var checked := 0
 	for vertex in leg_vertices:
 		if absf(vertex.y - 0.04) > 0.0001:
 			continue
-		# Transform from limb-mesh local space into the animal's local space.
-		# This is essential because left/right pivots are centered at +/-0.60 m.
+		# Transform each proximal cap sample into the animal-local frame. The
+		# body loft has elliptical depth, so grouping its vertices by identical
+		# Z cannot reconstruct a cross-section; intersect the actual triangles
+		# with the cap sample's Y/Z plane instead.
 		var body_local: Vector3 = pivot.transform * vertex
-		var nearest_z := 0.0
-		var nearest_distance := INF
-		for body_vertex in body_vertices:
-			var distance := absf(body_vertex.z - body_local.z)
-			if distance < nearest_distance:
-				nearest_distance = distance
-				nearest_z = body_vertex.z
-		var ring: Array[Vector3] = []
-		for body_vertex in body_vertices:
-			if absf(body_vertex.z - nearest_z) <= 0.001:
-				ring.append(body_vertex)
-		if ring.size() < 24:
+		var x_bounds := _body_cross_section_x_bounds(body_vertices, body_indices, body_local.y, body_local.z)
+		if x_bounds.x >= x_bounds.y:
 			return 0
-		var center_x := 0.0
-		var center_y := 0.0
-		var half_width := 0.0
-		var min_y := INF
-		var max_y := -INF
-		for body_vertex in ring:
-			center_x += body_vertex.x
-			center_y += body_vertex.y
-			half_width = maxf(half_width, absf(body_vertex.x))
-			min_y = minf(min_y, body_vertex.y)
-			max_y = maxf(max_y, body_vertex.y)
-		center_x /= float(ring.size())
-		center_y /= float(ring.size())
-		var half_height := (max_y - min_y) * 0.5
-		if half_width <= 0.0001 or half_height <= 0.0001:
-			return 0
-		var normalized_x := (body_local.x - center_x) / half_width
-		var normalized_y := (body_local.y - center_y) / half_height
-		if normalized_x * normalized_x + normalized_y * normalized_y >= 0.96:
+		const SURFACE_CLEARANCE := 0.01
+		if body_local.x <= x_bounds.x + SURFACE_CLEARANCE or body_local.x >= x_bounds.y - SURFACE_CLEARANCE:
 			return 0
 		checked += 1
 	return checked
+
+
+func _body_cross_section_x_bounds(vertices: PackedVector3Array, indices: PackedInt32Array, target_y: float, target_z: float) -> Vector2:
+	var minimum_x := INF
+	var maximum_x := -INF
+	var point := Vector2(target_y, target_z)
+	for triangle in range(0, indices.size(), 3):
+		var a: Vector3 = vertices[indices[triangle]]
+		var b: Vector3 = vertices[indices[triangle + 1]]
+		var c: Vector3 = vertices[indices[triangle + 2]]
+		var a2 := Vector2(a.y, a.z)
+		var b2 := Vector2(b.y, b.z)
+		var c2 := Vector2(c.y, c.z)
+		var denominator := (b2 - a2).cross(c2 - a2)
+		if absf(denominator) <= 0.0000001:
+			continue
+		var weight_b := (point - a2).cross(c2 - a2) / denominator
+		var weight_c := (b2 - a2).cross(point - a2) / denominator
+		var weight_a := 1.0 - weight_b - weight_c
+		if weight_a < -0.00001 or weight_b < -0.00001 or weight_c < -0.00001:
+			continue
+		var intersection_x := a.x * weight_a + b.x * weight_b + c.x * weight_c
+		minimum_x = minf(minimum_x, intersection_x)
+		maximum_x = maxf(maximum_x, intersection_x)
+	return Vector2(minimum_x, maximum_x)
 
 
 func _root_radius_x(vertices: PackedVector3Array) -> float:
