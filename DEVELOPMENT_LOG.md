@@ -1,6 +1,6 @@
 # Development progress
 
-Last updated: 2026-11-17
+Last updated: 2026-11-29
 
 ## Quality target and evidence policy
 
@@ -495,3 +495,445 @@ Final evidence on head `a426349178a50fe7231629b10b200a381e06d34b`:
 - Renderer remains Mesa llvmpipe/OpenGL Compatibility because the CI host lacks the Vulkan surface extension; SSAO, SDFGI and SSIL are unavailable. These captures are not target-GPU performance evidence.
 
 The #222 herd close-up still shows the triceratops tail visibly detached from the pelvis. Next priority is to correct the tail-root placement and add an attachment regression, then continue with animal anatomy and the broader settlement/vegetation art pass. No FPS improvement or AAA claim is made; target-GPU benchmarking and independent whole-game visual review remain open blockers.
+
+
+## 2026-11-27 — triceratops tail-to-pelvis integration
+
+Started from the current main head 2b544751c94ecbb444b94a1b557df96e5ae0aeab. PR #17 is merged. Inspected its successful Godot validation #219 and Windows Build #222, then downloaded and reviewed the actual preview-herd-close.png from the #222 diagnostics. The old tail root at local Z=2.05 is visibly separated from the pelvis by a gap; the first corrective branch commit moves the root to Z=1.48, inside the rear torso silhouette.
+
+Three sequential implementation passes on automation/2026-11-27-triceratops-tail-attachment:
+
+1. **Tail geometry and resource reuse:** index the shared tapered-tail ring vertices before normal generation so adjacent rings receive smooth shared normals. Make ring/side resolution configurable; triceratops tails now use 12 rings × 20 sides with a 0.39 m base radius. Cache this immutable higher-resolution mesh across herd animals while retaining separate per-animal skin materials. Name the tail pivot for direct regression access.
+2. **Anatomical attachment regression:** update tests/test_dinosaur_tail.gd for indexed topology, valid indices and normalized normals. Add tests/test_triceratops_tail.gd, which constructs differently scaled/yawed herd animals, checks that the tail cap plane aligns with an actual rear-body loft ring, tests every cap vertex against that pelvis cross-section, verifies at least 0.18 m of burial behind the body rear bound, and confirms shared geometry with distinct skin materials.
+3. **CI integration:** add the new tail attachment test to .github/workflows/godot-validation.yml so it runs with the existing Godot 4.4.1 regression suite before the Windows export.
+
+Source-anchor and file-structure checks passed during authoring. The new Godot test and Windows export have not yet run on this branch; create/update the PR and require the complete validation and fresh fixed-route capture before merge. The previous #222 screenshot is evidence of the original defect, not evidence that the new branch fixes it. No FPS or AAA claim is made. Continue by inspecting the new preview-herd-close.png and only then decide whether the tail root/radius needs further adjustment. Target-GPU benchmarking and independent whole-game visual review remain open blockers.
+
+
+### Follow-up from the first tail close-up — 2026-11-27
+
+The first PR #18 Windows preview (#225) confirms the root move removes the open air gap: the tail now intersects the pelvis silhouette. Inspection of the actual preview-herd-close.png still shows a hard rear-cap step, so the first attachment fix is not treated as final.
+
+Refined the triceratops tail cross-section: the cached 12×20 mesh now uses a 0.44 m base radius and 0.95 vertical ratio, with its pivot center lowered to Y=1.285. At the body rear plane, the first tail ring is sized to cover the authored pelvis cap instead of leaving a narrow exposed rim. The regression now checks both root-cap burial and the first tail ring's width/height coverage of the actual rear body cap for the two herd scale/yaw variants.
+
+These follow-up geometry and regression changes are on the same PR branch. Godot validation and Windows preview must be rerun on the new head; the #225 image validates only the intermediate state. Do not merge until the new close-up is inspected. No performance or AAA claim.
+
+## 2026-11-28 — fixed-route side view for triceratops tail attachment
+
+Reviewed current main, PR #18, its latest completed Godot validation #225 and Windows Build #228, open issues (none), the PR's changed source/tests, and its actual gameplay-preview artifact. The 73.63-second MP4 is 1280×720 at 30 FPS. I decoded the video and inspected representative frames including the herd close-up (around 52 s). The tail root now intersects the pelvis silhouette, but the existing head-focused front-quarter view does not isolate the rear attachment; the animal remains visibly stylized/low-poly, with strong overlapping joint/shading boundaries. This capture is evidence for the current PR head only, not for the follow-up commits below, and it is not target-GPU performance evidence.
+
+Three sequential passes:
+
+1. **Evidence review:** confirmed the #225 validation and #228 Windows export/preview completed successfully on PR head `b93bc02d`. The artifact includes the executable, preview video and diagnostics. Visually, the current head close-up is not a dedicated side-on pelvis/tail-root inspection.
+2. **Control-route improvement:** added an 18th `herd_tail_close` checkpoint aimed at the authored tail pivot (local Z 1.48, pivot Y 1.285), with a 5.5–7.5 m framing band. The head stop was shortened by 0.5 s, the clearance stop by 0.5 s, and the new stop adds 1.0 s, preserving the existing total route travel budget.
+3. **Route-safety regression and correction:** extended `tests/test_preview_route.gd` to validate the head-to-tail camera segment, distance from the lead animal and clearance from the other two herd members. The first proposed camera location crossed through the lead animal; the geometric route check exposed this during authoring. Moved the camera back to the same west flank (X=-37) and shifted it 0.5 m along Z, so the shot changes aim to the pelvis without cutting through the animal. The exit-to-clearance check now starts at the tail-root stop and still requires monotonic separation.
+
+Files changed in this follow-up: `scripts/world.gd`, `tests/test_preview_route.gd`, and this log. The world and route-test changes are committed to the existing PR #18 branch in small sequential commits. Source-anchor/replacement checks passed; the new route regression has **not yet run in Godot**, and a fresh Windows preview for the side view has not yet been produced. GitHub Actions should validate the latest branch head; inspect the new tail-root frame before merge.
+
+No third-party assets were added. AAA remains **not achieved**: the capture shows simplified meshes and materials, software rendering (Mesa llvmpipe/OpenGL Compatibility), no target-GPU benchmark, and no independent whole-game art review. Next: verify current branch HEAD and CI, correct any route/test issue, inspect the new tail-root close-up, then continue animal anatomy/material integration and the fixed-scene world-quality matrix.
+
+
+## 2026-11-29 — triceratops pelvis shading and tail-root overlap
+
+Reviewed current `main` (still `2b544751c94ecbb444b94a1b557df96e5ae0aeab`), PR #18, open issues (none), both PR workflows #229/#232, and the fresh Windows Build #232 gameplay artifact. The Godot validation/export workflow #229 and Windows Build #232 both completed successfully on PR head `1132c32b34913ac787e7baaa2d38326d6a4eaa25`. The 76.63-second, 1280×720, 30 FPS MP4 was downloaded and inspected at the herd close-up (54–55 s). The tail now intersects the pelvis, but a distinct vertical shading/geometry boundary remains at the tail root; this is visible evidence that the earlier cap-containment regression was not sufficient to call the attachment visually finished.
+
+Three sequential corrective passes on the existing PR branch:
+
+1. **Pelvis loft shading:** the triceratops body loft previously emitted duplicated triangle vertices and generated per-face normals. Added `SurfaceTool.index()` before normal generation so the 29×28 loft rings share vertices and produce averaged normals. Updated `tests/test_triceratops_body.gd` to require 814 unique vertices, 4,872 indices (1,624 triangles), valid indices, normalized normals and unchanged anatomical bounds.
+2. **Embedded tail-root construction:** the tail root is buried inside the body, so its internal base disk is not needed. Added an optional `cap_base` parameter to the shared tapered-tail generator and disabled only the triceratops base cap; the tyrannosaur retains its closed tail. Increased the triceratops root section to 0.47 m radius / 1.0 vertical ratio and aligned the pivot to Y=1.32. The expected triceratops tail mesh is now 241 unique vertices and 1,380 indices (460 triangles), with 20 open root-ring vertices. Strengthened the attachment regression to require an open root, a 0.18 m buried root and at least 0.03 m overlap margin at the rear pelvis plane.
+3. **Evidence/test alignment:** updated the fixed-route tail close-up and route regression to aim at the actual Y=1.32 pelvis pivot. Extended the tail test to require body and tail to share the same per-animal hide material while different animals retain different materials. Clarified assertions to describe the open root ring rather than a capped tail.
+
+The current PR branch has new commits after the last successful CI head. The geometry and test changes have been source-checked, but the new Godot regressions, Windows export and updated close-up have **not yet run** on this latest head. Do not merge until both workflows pass and the new 54–55 s close-up is inspected. No FPS gain is claimed.
+
+AAA remains **not achieved**. The inspected capture still shows low-poly silhouettes, flat procedural surfaces, sparse ground cover and simple lighting; CI uses Mesa llvmpipe/OpenGL Compatibility, not a declared target GPU. Next: run the full Godot validation and Windows preview on the new head, inspect the tail seam, then continue with the highest-impact world-quality issue revealed by the fixed-scene matrix.
+
+
+### 29 Nov visual correction — open tail root rejected by the actual #239 render
+
+The fresh Windows Build #239 artifact on head `e9439999336cfd3bbf2dc51ae259b866dbd858e6` was downloaded and inspected at the 40 s herd close-up (1280×720, 30 FPS, 57.6 s total). The body-loft smoothing and reduced upward curve passed all geometry tests, but the rendered close-up exposed a clear vertical slab: with an open tail root, the closed rear body cap remained visible through the tail opening at the oblique camera angle. This is a real visual failure despite the open-root overlap test passing.
+
+Corrective response on the same PR branch:
+
+- Restore the triceratops tail's base cap; keep it fully buried inside the body rather than leaving a hollow opening. The tyrannosaur's default capped tail is unchanged.
+- Move the triceratops pivot deeper to local Z 1.43 / Y 1.32, increase the root radius to 0.50 m, and reduce upward curvature to 0.04 so the tail still covers the rear pelvis plane with the required 0.03 m margin.
+- Update the attachment regression to require the capped 12×20 tail (242 vertices / 1,440 indices), a buried cap center and ring, the same rear-plane overlap margin, and the 0.18 m minimum burial.
+- Retarget the fixed camera and route regression to the revised tail pivot at world Z -50.57.
+
+The open-root design is explicitly rejected; the new capped-root geometry and route have not yet run through Godot or Windows CI. Reinspect the next 40 s close-up before merge. No FPS gain is claimed. AAA remains not achieved.
+
+
+### 29 Nov visual correction — continuous pelvis-to-tail sleeve after #241
+
+Downloaded and inspected the #241 Windows preview (76.63 s, 1280×720, 30 FPS) and diagnostics. The route trace confirms `herd_close` at elapsed 52.01 s and `herd_tail_close` at 54.65 s. The capped-root render still showed a distinct vertical planar boundary at the pelvis/tail junction. The previous #241 capture did not include a dedicated tail still in the diagnostics bundle; the raw video was inspected around the tail waypoint. The visible boundary remains a blocker.
+
+The next correction changes the topology instead of moving a cap repeatedly:
+
+- Extend the triceratops body loft into a short 0.36 m tail-root sleeve ending at local Z 2.08.
+- Leave that sleeve's rear ring uncapped; the capped animated tail starts at local Z 1.50 inside the body and passes through the sleeve, so its outer surface covers the sleeve boundary.
+- Use a 16×20 tail mesh (322 unique vertices / 1,920 indices) with 0.46 m root radius, 0.02 upward curve and the same per-animal hide material.
+- Keep the body loft indexed and smooth. Its new topology budget is 1,037 unique vertices / 6,132 indices; the regression requires one uncapped 28-vertex rear ring.
+- Update the tail regression to verify the buried cap, body-ring containment and at least 0.03 m overlap at the sleeve end. Retarget the route to the actual local pivot Z 1.50 / Y 1.32.
+- The Windows workflow now checks all 18 route stops and captures `preview-herd-tail-close.png` separately from the head close-up.
+
+The capped-sleeve change, revised tests and new dedicated capture are committed to PR #18 but have not yet passed CI or been visually inspected. The previous #241 frame is not evidence that the new sleeve works. Keep PR open until the new 18-stop build passes and the dedicated tail frame is inspected.
+
+
+## 2026-11-29 — remove the planar triceratops tail-root cap
+
+Reviewed the latest PR #18 head `b8f52a1bd65168a76c61360533ef14900deefb88`, its Godot validation/export #244 and Windows Build #247. Both workflows completed successfully on that exact head. Downloaded the matching Windows preview and diagnostics; the route completed all 18 stops in 74.8 seconds and produced `preview-herd-tail-close.png` at 1280×720. The dedicated still was inspected at full size and as a crop: a distinct vertical planar slab remains at the tail root. The prior test checked that the capped root was buried in the pelvis, but it did not model what the oblique camera actually sees through the open rear sleeve. The geometry is not visually accepted.
+
+Three corrective passes on the existing PR branch:
+
+1. **Render diagnosis:** matched the visible vertical plane to the capped tail root viewed obliquely from the west flank. The current body already has an uncapped rear sleeve extending to local Z 2.08; the tail begins at Z 1.50. The earlier failed open-root experiment had a capped body rear and is not the same topology. With both the body sleeve and tail root open, the surfaces can overlap without a planar disk.
+2. **Topology correction:** call the shared tapered-tail generator with `cap_base=false` only for the triceratops. The tyrannosaur and the generic tail test retain their capped roots. The triceratops tail therefore changes from 322 vertices / 1,920 indices to 321 vertices / 1,860 indices (16×20 side rings plus the tip cap). The open body sleeve remains unchanged and continues past the tail root.
+3. **Regression and evidence alignment:** update the triceratops attachment test to require exactly 20 open root-ring vertices and no root-center cap, retain root-ring containment within the pelvis cross-section, and test that every one of the 28 body-sleeve rear-ring vertices is enclosed by the tail ring at the sleeve end. Correct the stale 17-stop diagnostic text to 18 stops. No tolerance was relaxed.
+
+The new source/test changes have been committed to the same PR branch. Godot validation, Windows export and a fresh render are pending on the new head. The #247 image is evidence of the defect in the previous topology, not evidence for the correction. Keep PR #18 open until the new dedicated tail still is inspected. CI continues to use Mesa llvmpipe/OpenGL Compatibility; no target-GPU performance result is available. AAA remains not achieved.
+
+
+### 29 Nov follow-up — open root alone did not remove the visible junction
+
+Inspected the fresh Windows Build #250 diagnostics for head `d23ae7211bdbfc30073c37342b76674d13d68513`. The 18-stop route completed in 55.84 seconds; Windows x86_64 export and artifact uploads succeeded. The new `preview-herd-tail-close.png` still shows a vertical shading/geometry boundary at the pelvis-to-tail transition. The open-root topology removed the planar root disk, but it did **not** make the visible junction seamless. This correction is therefore not accepted as a final visual fix.
+
+A third corrective pass targets the remaining likely contributor: the animated tail pivot was yawing by ±0.085 rad at its root, moving the 0.46 m ring by as much as roughly 39 mm relative to the stationary pelvis sleeve. Reduce the authored triceratops root sway to ±0.01 rad (maximum ring displacement about 4.6 mm) while retaining the slow tail-tip motion. Add a regression bound that rejects root sway above 0.01 rad or a 5 mm root displacement. Correct the success diagnostic to say the root is open, not capped.
+
+The new sway bound and diagnostic change are committed after the #250 capture; they have not yet passed CI or been rendered. This is a testable hypothesis, not a confirmed fix. If the next dedicated still still shows a clear seam, the next step is to align the body sleeve end and tail root as one shared 28-sided boundary with matched normals, rather than continue adjusting cap or pivot offsets. Keep PR #18 open. No target-GPU performance or AAA claim.
+
+
+### 29 Nov — shared open-ring boundary after the #252 sway experiment
+
+Inspected the #252 Windows Build still from head `00eee5ffbd2e104c847fb431decd9c63fed3f07d`. The tail-root seam remained visible even after opening the root and reducing yaw sway to ±0.01 rad. The open-root and low-sway experiments are therefore both insufficient on their own. The latest change replaces the intersecting sleeve with an edge-connected body/tail boundary.
+
+Implementation:
+
+- End the body loft at local Z 1.50, Y 1.32, half-width/half-height 0.46 m. The final body profile's radius derivative is matched to the tail taper (approximately -0.218 m per metre); its centerline tangent is also matched to the tail's small upward curve.
+- Build the triceratops tail with 16 rings × 28 sides, a 0.46 m root radius, zero root rib and no base cap. Its first 28 vertices exactly coincide with the body's final 28 open-ring vertices after the tail pivot transform.
+- Build/cache the body and tail mesh pair once for the herd. Average the two generated normals at each of the 28 shared boundary positions and write the same normal into both meshes. Per-animal hide materials remain separate.
+- Keep tail sway at ±0.005 rad (about 2.3 mm maximum root-ring displacement) to preserve the shared edge while retaining a small tip motion.
+- Rewrite the attachment regression to require exact position matching and dot-product-normal agreement at all 28 boundary vertices, plus open root topology, shared immutable herd meshes, per-animal materials and bounded sway. Update the torso minimum-length assertion for the shorter, anatomically integrated body.
+
+The body/tail geometry and regression changes are committed to PR #18. Godot validation #253 and Windows Build #256 are running on the latest head; the earlier #251 validation was for the preceding code snapshot and is not final evidence. Inspect the new dedicated tail still before accepting the change. The latest screenshot is still pending. No FPS or AAA claim is made; target-GPU and independent whole-game evaluation remain blocked.
+
+
+## 2026-11-29 — tangent-matched tail root and tucked limb origins
+
+Reviewed current `main` (base SHA `2b544751c94ecbb444b94a1b557df96e5ae0aeab`), open PR #18, open issues (none), and the latest successful branch workflows #254 and #257 on head `c4d34d3101254032978b7b55f5a3ba386469abbd`. Downloaded the actual #257 diagnostics artifact (1280×720) and inspected `preview-herd-tail-close.png`. The tail and pelvis silhouettes are connected, but the close still contains a conspicuous angular panel at the hindquarter junction. The frame does not by itself prove whether all of that panel is from the tail boundary or the proximal hind-limb loft, so this pass addresses both measurable transitions rather than claiming the visual issue is closed.
+
+Three sequential development passes:
+
+1. **Tail tangent continuity:** the last body control ring before the shared boundary was too broad for the first tail segment's radial taper. Adjusted the final pre-boundary body profile to center Y 1.321064 and half-width/half-height 0.481635, retaining the shared 0.46 m endpoint ring. Analytically evaluated the actual Catmull–Rom final interval and first tail segment: body radial slope -0.215310 versus tail -0.215315; body centerline slope +0.017557 versus tail +0.017555. Added a mesh-derived regression that extracts the final two body rings and first two tail rings and checks both slope deltas (0.025 radial, 0.006 centerline) in addition to the existing exact boundary position/normal checks.
+2. **Hind/fore limb emergence:** the rendered still shows the upper limb roots projecting laterally as a fin-like panel. Narrowed the embedded top rings (front 0.18×0.20 m; hind 0.20×0.22 m), then let the next ring flare gradually (front 0.25×0.27 m; hind 0.27×0.29 m). Moved the four limb pivots from X ±0.78 to ±0.58 so the proximal attachment sits under the barrel rather than outside the torso silhouette. Distal limb profiles, toes, claws, sole-height solver and diagonal gait remain intact.
+3. **Regression coverage:** extended `tests/test_triceratops_tail.gd` with ring-derived radial/centerline tangent checks; extended `tests/test_triceratops_legs.gd` to enforce a narrow embedded root followed by a controlled flare; updated `tests/test_triceratops_gait.gd` to use and assert the revised ±0.58 m pivot line. These focused tests are already included in `.github/workflows/godot-validation.yml`, so no duplicate workflow step was added.
+
+Files changed in this pass: `scripts/world.gd`, `tests/test_triceratops_tail.gd`, `tests/test_triceratops_legs.gd`, `tests/test_triceratops_gait.gd`, and this log. A local Python calculation of the authored control-point derivatives passes both new numeric tolerances. The GitHub Actions runner is the only available Godot 4.4.1 runtime here; the current #254/#257 successes apply to the **previous** head `c4d34d3`, not these new edits. Fresh Godot validation, Windows x86_64 export, and a new `preview-herd-tail-close.png` are required before accepting the change. No new render has been inspected for this pass.
+
+AAA remains **not achieved**. The inspected frame still shows a stylized, low-poly dinosaur, broad procedural ground, sparse vegetation, simple materials and software rendering (Mesa llvmpipe/OpenGL Compatibility). No target-GPU performance result or independent whole-game art review exists. Next: verify the current PR head and new CI, inspect the next tail-root/hip still, then continue the broader desert/settlement/vegetation quality matrix.
+
+
+### 29 Nov visual rejection — undersized limb roots in Windows Build #262
+
+Downloaded the #262 diagnostics artifact for the exact tested head `6a935b9702189550b121b3056b141a31b8a4f1da` and inspected its actual `preview-herd-tail-close.png` at 1280×720. The narrowed roots and inward-shifted pivots made the legs read as disconnected stumps, with visible dark gaps at the torso junction. The experiment is rejected; passing mesh-boundary tests did not predict the rendered attachment.
+
+Corrective rollback on the same PR branch:
+
+- Restore the established ±0.78 m limb pivot line and original fore/hind proximal radii. Keep the existing distal lofts, toes, claws, terrain-contact solver and diagonal gait.
+- Replace the overly restrictive "narrow root" assertion with a minimum/maximum proximal radial-extent guard (0.30–0.39 m) and a bounded change into the next ring, so a future optimization cannot silently recreate the detached-stump result.
+- Keep the independent pelvis/tail tangent adjustment and mesh-derived tangent regression from the preceding pass; the #262 render used those changes, but because its limb-root experiment was rejected, a fresh post-rollback render is still required to evaluate the tail and hip together.
+
+The #259 Godot validation and #262 Windows Build both succeeded on the pre-rollback head `6a935b9`; they do **not** validate the rollback commits below. New CI and a fresh fixed-route capture are required on the current branch head. The image is evidence of the failed narrow-root experiment, not evidence for the rollback.
+
+No AAA claim. The animal still has simplified procedural forms and obvious low-poly proportions; target-GPU performance and independent whole-game visual review remain unverified.
+
+
+## 2026-12-01 — smooth indexed dinosaur body and limb lofts
+
+Reviewed the actual default branch, open PR #18, latest branch head `9c095267d7e1ad30544632b6179e9ce0e7742140`, recent workflow runs, PR discussion and current visual evidence. The default `main` remains `2b544751c94ecbb444b94a1b557df96e5ae0aeab`; PR #18 is open and has not been merged. No open Issues were found.
+
+Downloaded and inspected the real diagnostics artifact from Windows Build #266 (run `46299333146`, exact head `9c095267d7e1ad30544632b6179e9ce0e7742140`). Its dedicated `preview-herd-tail-close.png` is 1280×720. The tail and pelvis silhouettes meet, but the triceratops fore/hind limbs still read as planar, faceted blocks. Source inspection identified a concrete cause: the triceratops leg loft, tyrannosaur body loft and tyrannosaur leg loft emitted a separate vertex for each triangle corner and called `generate_normals()` without first indexing coincident ring vertices. The triceratops torso, by contrast, already indexes its shared ring vertices before normal generation.
+
+Three sequential implementation passes on the existing PR branch:
+
+1. **Tyrannosaur torso and hind limbs:** call `SurfaceTool.index()` before normal generation in `_make_tyrannosaur_body_mesh()` and `_make_tyrannosaur_leg_mesh()`. Expected topology is 794 unique body vertices / 4,752 indices (1,584 triangles) and 162 unique leg vertices / 960 indices (320 triangles). This preserves the existing ring geometry and triangle counts while allowing adjacent faces to share averaged normals.
+2. **Triceratops fore/hind limbs:** apply the same indexed-ring normal generation in `_make_triceratops_leg_mesh()`. Expected topology is 322 unique vertices / 1,920 indices (640 triangles) for each leg, retaining all authored profiles, foot contact, toes, claws and gait pivots.
+3. **Regression and CI:** update the existing body/leg tests to assert exact indexed budgets, valid indices, non-degenerate triangles and finite normalized normals. Add `tests/test_dinosaur_loft_smoothing.gd` to check adjacent circumferential normals on representative rings for the tyrannosaur torso/leg and both triceratops leg variants; add it to the Godot validation workflow.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_legs.gd`, `tests/test_tyrannosaur_anatomy.gd`, `tests/test_tyrannosaur_legs.gd`, new `tests/test_dinosaur_loft_smoothing.gd`, `.github/workflows/godot-validation.yml`, and this log. No third-party assets were added.
+
+The previous CI head `9c095267` had successful Godot validation/export #263 and Windows Build #266. Those results do not validate this new commit. Source-anchor and expected-topology calculations were checked while preparing the patch; the new Godot tests, Windows export and fresh visual capture are pending on the new head. Inspect the next dedicated tail/hip still before accepting the smoothing change; normal continuity tests alone are not visual proof.
+
+AAA remains **not achieved**. The inspected capture still shows low-poly silhouettes, angular limb/body transitions, sparse procedural ground cover and simple lighting. CI uses Mesa llvmpipe/OpenGL Compatibility, not a declared target GPU. Target-GPU performance, the full desert/settlement/animal/weather control-scene matrix and independent whole-game visual evaluation remain open blockers.
+
+
+## 2026-12-02 — seat triceratops limb roots beneath the shoulder/hip barrel
+
+Reviewed default `main` at `2b544751c94ecbb444b94a1b557df96e5ae0aeab`, open PR #18, its current branch head before this pass (`ada5c1e2deca21d2ffd15c9aae63142c2de23945`), the prior Godot validation/export #264, Windows Build #267, and the latest inspected `preview-herd-tail-close.png`. No open repository Issues were found. The #267 close-up showed the tail/pelvis silhouette connected and the indexed shading improvement visible, but the proximal limbs still read as separate blocks with a hard torso intersection. The earlier narrow-root experiment was visually rejected, so this pass deliberately preserves the original broad root radii.
+
+Three sequential development passes:
+
+1. **Shoulder/hip envelope and attachment placement:** widened the authored body loft around the forelimb and hindlimb stations, added an intermediate pelvis profile to keep the rear taper controlled, and moved the four pivots from X ±0.78 m to ±0.60 m. The original broad root radii remain unchanged (0.31 m forelimb, 0.35 m hindlimb); no distal profiles, toes, claws, foot-contact solver, gait amplitude, or tail boundary control points were changed. The final two body profiles at Z 1.42/1.50 remain unchanged, preserving the existing tail-root tangent regression. The body loft now has 41 longitudinal rings × 28 sides plus its front center: 1,149 unique vertices and 6,804 indices (2,268 triangles). A local profile-envelope calculation predicts nominal top-ring burial margins of about 92 mm at the forelimbs and 76 mm at the hindlimbs; the new Godot regression measures the actual terrain-adjusted pivots rather than trusting that estimate.
+2. **Body-envelope regression:** added `tests/test_triceratops_limb_emergence.gd`. It builds the live triceratops, finds all four actual leg pivots and meshes, slices the actual body loft at each root-cap height, and requires at least 45 mm of lateral burial while enforcing the broad fore/hind root radii. Updated `tests/test_triceratops_body.gd` for the new 41×28 topology and `tests/test_triceratops_gait.gd` for the ±0.60 m pivot line. Added the new test to Godot validation.
+3. **Fixed visual checkpoint and camera safety:** added the 19th route stop `herd_limb_close`, a west three-quarter view aimed at the lead animal's near forelimb emergence. Extended `tests/test_preview_route.gd` to validate the target, 8–9.5 m framing distance, safe transition from the tail view, monotonic exit to herd clearance, and the revised 27.75-second camera-travel budget. Updated Windows Build to require the new waypoint and capture/upload `preview-herd-limb-close.png` alongside the existing fixed diagnostic stills.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_body.gd`, `tests/test_triceratops_gait.gd`, new `tests/test_triceratops_limb_emergence.gd`, `tests/test_preview_route.gd`, `.github/workflows/godot-validation.yml`, `.github/workflows/windows-build.yml`, and this log. No external assets or unverified licenses were introduced.
+
+Source inspection confirmed the expected 41-ring/1,149-vertex/6,804-index topology. A local calculation of the exact route coordinates sampled 21 positions on both tail→limb and limb→clearance transitions: the closest non-lead herd member remains at least 8.73 m away, and the lead-animal distance increases from 8.73 m to 22.14 m on the exit. The four terrain-adjusted limb-root samples give nominal body-envelope burial margins of 79.6–104.8 mm. A further tangent calculation caught that placing the new pelvis control profile after the original Z 1.28 profile would alter the final Catmull–Rom derivative; the intermediate profile was moved to Z 1.20 and the original Z 1.28 profile restored. The measured radial-slope delta is now 0.0000047 and the centerline-slope delta 0.0000021, within the existing tail regression tolerances. These are source/math checks, not Godot runtime tests or rendered visual acceptance.
+
+Source/route correction commit: `5a95201fc0db07d3a85b9ddb6386d4f649c8bbb3`. The GitHub connector currently returns no workflow-run records or combined status checks for this exact head, so the new Godot suite, Windows export and limb close-up capture are **not yet verified**. Do not infer success from the previous #264/#267 runs. Keep PR #18 open until a Godot validation/export and Windows Build on this exact source are available and the actual new `preview-herd-limb-close.png` is inspected.
+
+AAA remains **not achieved**. This is a targeted anatomy/diagnostic improvement, not a finished animal or whole-game visual-quality result. CI's last inspected renderer was Mesa llvmpipe/OpenGL Compatibility; no target-GPU performance result, full representative weather/lighting scene matrix, or independent whole-game review is available.
+
+## 2026-12-03 — recess proximal triceratops limb caps after CI exposed a real overlap failure
+
+Reviewed current `main` (repository default branch), PR #18 and its exact head `d2aef66f35fa4e5e9699652f6850cbcb72482205`, open issues (none), both workflows and the actual Windows Build #268 diagnostics. Godot validation #265 imported the project and passed the torso and leg tests, then failed the new limb-emergence regression at the first body-slice containment assertion. Windows Build #268 independently passed on the same head and produced the 19-stop 1280×720 software-rendered preview. I downloaded and inspected `preview-herd-limb-close.png`: the proximal limbs still show hard, block-like caps against the body; this is a real visible defect, not merely a theoretical test issue.
+
+Three sequential corrective passes:
+
+1. **Geometry:** lowered the proximal closed-cap plane of both triceratops limb lofts from local Y=0.22 to Y=0.04, keeping fore/hind root radii (0.31/0.35 m), all lower profiles, feet, toes, gait and terrain contact unchanged. This recesses the root closure 0.18 m farther into the torso instead of narrowing the leg or adding a cosmetic collar.
+2. **Regression alignment and diagnostics:** updated `test_triceratops_limb_emergence.gd` to measure the new Y=0.04 cap ring. Failure output now identifies the exact limb, pivot, cap height and measured body-slice width/margin, so any remaining failure is actionable rather than a generic containment message.
+3. **Evidence and workflow audit:** verified that Windows Build #268 on the previous head did complete all 19 route waypoints and exported the Windows package, while Godot validation #265 failed before the smoothing, remaining anatomy tests and export steps. Confirmed the Windows workflow captures and uploads both tail and limb close-ups. The diagnostic image is evidence of the pre-fix state only; no new render or passing test is claimed for the two corrective commits below.
+
+Commits: geometry `4c22872f49d7e96a0b98e08da18ea8601588a09e`; regression `9f2b2a98afeff0815bbb22ac6ddb3cf4e02536d4`. Next: wait for Godot validation and Windows Build on the updated PR head; inspect the new limb still. If the test still fails, use its reported pivot/slice values to correct the actual envelope rather than relaxing the 45 mm threshold. PR #18 remains open and must not be merged until both workflows pass and the new frame is reviewed.
+
+AAA remains **not achieved**. Build #268 used Mesa llvmpipe/software rendering; there is no declared target GPU benchmark, full representative weather/lighting matrix, or independent whole-game visual evaluation. The screenshot still shows a stylized, low-detail animal and simple ground/vegetation materials. No protected RDR2 assets were used.
+
+
+## 2026-12-04 — correct the limb-root body envelope and make the live regression precision-safe
+
+Inspected default `main` at `2b544751c94ecbb444b94a1b557df96e5ae0aeab`, PR #18 at `668cf2204d57dcdc1f1d6f5eade7b5f8503af3d7`, the exact-head workflow runs, combined status, PR diff and the current source for the triceratops body/leg lofts. Godot validation run #268 on that exact head failed; the prior narrative had incorrectly left this result as pending. Windows Build had passed on the same head, but that does not validate the Godot regression.
+
+Three sequential passes:
+
+1. **Body envelope:** widened only the five shoulder/rib/hip control-profile half-widths surrounding the four limb stations (fore region 1.00→1.16 m; transition 1.00→1.12 m; mid-body 0.96→1.12 m; hip 1.02→1.18 m). The tail's final two control profiles and shared 28-vertex tail boundary are untouched. Broad limb radii, pivots, feet, toes, gait and terrain contact remain unchanged. This is a geometric correction to the measured body envelope, not a cosmetic cover.
+2. **Regression sampling:** the body-slice helper previously required exactly 28 vertices within a 0.1 mm Z bucket. That assumption was brittle after indexed mesh construction and float conversion. It now groups within 1 mm and requires at least 24 ring samples before evaluating the elliptical slice. The 45 mm minimum burial margin remains unchanged; no threshold was relaxed.
+3. **Evidence/continuation:** recorded the exact failure state, changes and required acceptance gate. The new commits are not yet covered by CI or a new rendered close-up. The next validation must report the per-limb measured margin; if any margin fails, correct that profile using the measured pivot/slice rather than weakening the assertion.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_limb_emergence.gd`, and this log. No external assets were added.
+
+Commits: `78c85e9` (body envelope), `48337ce` (precision-safe regression). Godot validation and Windows export/build are still required on the resulting branch head, followed by visual inspection of the newly captured `preview-herd-limb-close.png`. AAA remains **not achieved**; target-GPU performance and independent whole-game visual evaluation are unavailable.
+
+
+## 2026-12-05 — repair triceratops leg regression assumptions
+
+Continued from PR #18 head 4a44e34a7bda16fb596acb0a6d6ec3d2e5b21c40 after inspecting the exact GitHub Actions results. Godot validation run 271 failed in the pre-existing `test_triceratops_legs.gd` step, before the newer limb-emergence test ran. The failing assertion required a 1.20 m vertical AABB although the authored loft runs from Y=0.04 to Y=-1.12 (1.16 m); its next root-width assertion sampled Y=0.22, which is above the loft's top cap and could never match a vertex. The Windows Build run 274 passed on that same head and exported the game plus preview/diagnostic artifacts.
+
+Three sequential regression-test passes were completed on the PR branch:
+
+1. **Match bounds to authored dimensions:** replace the impossible 1.20 m height requirement with measured minimum bounds appropriate to the 1.16 m profile, while tightening the required horizontal width/depth and retaining the ground-plane check.
+2. **Sample actual proximal loft rings:** replace exact floating-point Y equality at the obsolete 0.22 m level with an X-radius measurement over narrow bands around the authored 0.04 m cap and -0.02 m emergence profile. Keep explicit fore/hind width limits and report measured widths on failure.
+3. **Protect the weight-bearing foot silhouette:** assert that the loft retains the authored forward toe-pad projection and rear heel extent, rather than relying only on total AABB size.
+
+Changed only `tests/test_triceratops_legs.gd` in this repair. The geometry in `scripts/world.gd` was not altered: the evidence points to stale test assumptions, not a proven mesh defect. Source edits were committed to the existing PR branch in three sequential commits. No local Godot runtime is available in this session, so the corrected regression has not been executed here. Require fresh Godot validation and Windows export on the new HEAD, then inspect the newly generated limb close-up. AAA remains unachieved; software-rendered CI capture is not target-GPU performance evidence.
+
+
+## 2026-12-06 — keep triceratops limb roots inside the torso while adapting to terrain
+
+Reviewed current `main` (2b544751c94ecbb444b94a1b557df96e5ae0aeab), PR #18 head `786e02c8b09e89b1b0ca573ae7d43a9dc71cf7ae`, open issues, exact-head workflow runs, job steps/logs and the previous Windows diagnostics. Godot validation #275 imported the project and passed torso and leg-mesh tests, then failed the live limb-emergence check for pivot 0: local pivot Y=-0.241163, cap Y=-0.2012, and sampled body half-width 0.0000 m. Windows Build #278 succeeded on that head and exported the Windows package plus preview video and diagnostics; these artifacts predate the corrective commits below.
+
+The failure exposes a coordinate/rigging problem, not a reason to weaken the 45 mm overlap threshold: the terrain solver translated the entire limb pivot vertically, moving its closed proximal cap away from the torso envelope on uneven ground. Corrected this by keeping the proximal datum at local Y=1.12 and applying a bounded vertical reach scale to the complete leg pivot assembly. This preserves the cap's position beneath the shoulder/hip shell while allowing the foot/toe assembly to reach the sampled ground. The scale is clamped to 0.75–2.5 to avoid pathological terrain discontinuities.
+
+Three sequential implementation passes:
+
+1. **Rig correction:** added `_triceratops_leg_vertical_scale()`; `_triceratops_leg_pivot_y()` now returns the fixed anatomical root datum. Each leg pivot scales vertically around that datum instead of being translated away from the torso.
+2. **Live containment regression:** calculate the cap's actual scaled local height, require the root datum and bounded reach scale, and retain the original 45 mm lateral burial requirement for all four legs.
+3. **Ground-contact regression:** update the scale-aware sole equation to validate the scaled assembly at herd scales 0.66, 0.78 and 1.0; retain existing topology, broad-root, toe/claw and foot-silhouette assertions.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_limb_emergence.gd`, `tests/test_triceratops_legs.gd`, and this log. Commits: `a555b422` (anchored rig and reach scale), `7c7c2151` (live cap containment), `24eb5368` (ground-contact regression). GitHub Actions should run against the resulting branch head; no result for these commits is claimed yet. Require the limb-emergence and leg tests to pass, complete Godot validation and Windows export, then inspect the newly generated limb close-up before accepting the change. Vertical scaling is a practical terrain accommodation; inspect for visible leg proportion distortion in the capture and refine to a skeletal/segment solution if necessary.
+
+AAA remains **not achieved**. CI's prior renderer was software Mesa llvmpipe; no target-GPU performance evidence or independent whole-game visual evaluation exists. No third-party or protected RDR2 assets were added.
+
+
+## 2026-12-07 — verify anchored triceratops limb rig and harden terrain-contact regressions
+
+Continued from PR #18 head `bf6c26ab18139ec3c3f70b91f9f9405924850106`. Verified repository main remains `2b544751c94ecbb444b94a1b557df96e5ae0aeab`, PR #18 remains open, and there are no standalone open issues. Exact-head GitHub Actions are now complete: Godot validation/export #279 passed all 29 scripted regression steps, headless main-scene launch and Windows x86_64 export; Windows Build #282 also passed and produced the Windows package, gameplay preview and diagnostics.
+
+The actual `preview-herd-limb-close.png` from #282 was downloaded and inspected at 1280×720. The fore/hind legs remain attached to the torso in this view and the fixed-route shot is now available for repeatable comparison. However, the animal is still visibly stylized/low-poly: the shoulder and knee transitions read as separate angular masses, the skin is broad flat shading, and ground/vegetation detail is sparse. This is not a photorealistic result and is not AAA evidence. The preview renderer is the CI software-rendering path, not a target GPU.
+
+Three follow-up passes on the same review branch:
+
+1. **Regression control-flow correction:** inspection found the sole-height assertion in `tests/test_triceratops_legs.gd` emitted an error but did not immediately return. Added the missing return so a failed ground-plane assertion cannot fall through and be reported as a passing test.
+2. **Terrain reach coverage:** expanded the scale-aware solver regression from one fixed terrain offset to three offsets at each of the three herd scales (0.66, 0.78 and 1.0). Each case verifies the fixed 1.12 m proximal datum, the 0.75–2.5 reach clamp and exact sole contact for offsets deliberately inside the clamp. Failure output includes scale, root height, ground height and measured reach/sole height.
+3. **Evidence and continuation:** recorded the exact-head CI success and the inspected visual limitations. The new test changes require a fresh exact-head Godot validation and Windows Build before acceptance; #279/#282 validate the prior head only.
+
+Changed files in this follow-up: `tests/test_triceratops_legs.gd` and `DEVELOPMENT_LOG.md`. Commits: `13a2ce39` (fail-fast sole assertion), `34d2f677` (multi-offset terrain coverage), followed by this evidence log commit. No production geometry or external assets were changed.
+
+Next: validate the new test commits on the exact branch head, inspect the next identical limb close-up for leg-proportion distortion, then replace whole-leg vertical scaling with a segment/joint-aware solution if the frame reveals stretched anatomy. AAA remains **not achieved**. A target-GPU benchmark, full weather/lighting checkpoint matrix, representative route review on target hardware and independent whole-game art evaluation remain unavailable.
+
+
+## 2026-12-08 — terrain-reach solver boundary regressions
+
+Started from the exact PR head `3753d96d30b6e56e898ca3e29551901f36107061`. Reviewed current `main` (`2b544751c94ecbb444b94a1b557df96e5ae0aeab`), PR #18, open issues, recent Actions and the live triceratops leg/tail tests. Exact-head Godot validation and Windows Build both completed successfully on 2026-12-07 (runs #282 and #285 respectively). The Windows workflow includes the fixed 19-stop route and emits close-up frames; CI renderer is software Mesa, not target GPU evidence.
+
+Three sequential test-quality passes:
+
+1. Retained the nine reachable terrain/animal-scale combinations and exact sole-contact assertions already in the leg regression.
+2. Added explicit upper/lower clamp boundary cases for deliberately impossible terrain discontinuities. These assert deterministic clamping and intentionally do not claim exact contact outside the solver's reachable range.
+3. Added a dimensional check of the local reach formula at all three herd scales: `(1.12 + 0.6 / size) / 1.12`. During review, an initial draft incorrectly expected equal world-space reach across differently sized animals; corrected it before validation to compare against the actual dimensional formula.
+
+Changed `tests/test_triceratops_legs.gd` only for this pass. Production geometry and gameplay were not altered. The new commits are awaiting fresh Godot validation and Windows export. Do not treat the previous successful artifacts as validation of these test changes. Next: inspect the fresh limb close-up and decide whether the global vertical stretch should be replaced with a segmented joint rig; visual proportion remains an explicit acceptance gate. AAA remains unachieved; target-GPU benchmarking and independent whole-game review remain blockers.
+
+
+## 2026-12-09 — repair GDScript parse failure in terrain-reach regression
+
+Continued from the exact PR #18 merge-check failure. Godot validation #284 and Windows Build #287 both checked out synthetic merge commit `00d1311ae2ca81aa34250db70b23f0eb58c639cf` (PR head `f5cb4dca` merged into main `2b544751`) and failed before tests or export. The concrete parser error was `Cannot infer the type of "expected_reach"` at `tests/test_triceratops_legs.gd:99`. The Windows workflow failed at script validation for the same reason; no gameplay capture or executable was produced.
+
+Three sequential corrective passes:
+1. **Parser repair:** explicitly typed `expected_reach` as `float`, avoiding inference from a dynamically typed expression in Godot 4.4.1.
+2. **Dimensional regression hardening:** calculate the expected local drop separately, reconstruct the world-space drop from the generated local reach scale and animal scale, and assert finite/clamped reach plus the reconstructed world-space distance. This tests the actual scale conversion rather than only duplicating the expected expression.
+3. **Evidence/continuation:** recorded the exact failing merge SHA, error location, failed workflow IDs, absence of fresh artifacts, and the requirement to rerun both workflows on the new exact head.
+
+Commits: `1114501d` (explicit float type), `70554463` (reconstructed world-space reach assertion), followed by this log entry. No production geometry, gameplay, or protected assets were changed. Godot is not installed in the authoring environment; fresh engine parsing, regression execution, Windows export and rendered close-up remain pending GitHub Actions. AAA remains **not achieved**.
+
+
+## 2026-12-11 — exact-head recovery and verification of terrain-reach repair
+
+Resumed from the last known PR #18 head and re-read the live repository state before making changes. main is still 2b544751c94ecbb444b94a1b557df96e5ae0aeab; PR #18 remains open, based on that main, and its head is still 136a6c5c0cf3d722de8d60da104d65671b9aa065. The repository's latest main commit is still dated 2026-11-27; the PR branch contains the follow-up work. No standalone open issues were returned; the PR itself is the outstanding review item.
+
+Three sequential review passes were completed:
+
+1. **Exact-head CI recovery:** queried the Actions run for the exact PR head. Godot validation and Windows export run #285 completed successfully on 2026-12-09. Its single job passed project import/script parsing, the triceratops torso/leg/emergence/body-loft/head/gait/frill/tail regressions, rock LOD/collision, building/interior tests, terrain/material/vegetation tests, tyrannosaur and skin tests, preview-route checks, headless main-scene launch, Windows x86_64 export, and artifact upload. This supersedes the earlier session's assumption that the parser repair was still awaiting CI. Run: https://github.com/langermkyt-create/DUST-DINOSAURS/actions/runs/48364740644.
+
+2. **Implementation-to-regression cross-check:** inspected tests/test_triceratops_legs.gd, tests/test_triceratops_limb_emergence.gd, and the corresponding functions in scripts/world.gd. The reach solver computes (1.12 + (root_height - ground_height) / maxf(animal_scale, 0.001)) / 1.12, clamped to 0.75–2.5. The nine in-range terrain/animal-scale combinations check the fixed 1.12 m proximal datum and sole contact; two extreme offsets check both clamp limits; the scale checks reconstruct the expected world-space drop for herd scales 0.66, 0.78 and 1.0. The live emergence regression checks all four broad proximal roots remain embedded at least 45 mm inside the body envelope. These source-level checks are consistent with the successful exact-head CI result. The test validates the current whole-leg vertical scaling strategy, not joint articulation or visual proportions.
+
+3. **Artifact and evidence audit:** downloaded the run #285 artifact. GitHub reports one unexpired artifact, DUST-DINOSAURS-Windows (34,099,519 bytes, SHA-256 c0a83e9fab2dfece6977fec20df87403d807a17246f82522b8de4342b9b32bba); the ZIP contains only DUST & DINOSAURS.exe. It does not contain a preview video or diagnostic PNGs, so this run cannot support a new visual inspection. Do not claim that the limb proportions were visually accepted. The CI runner is ubuntu-latest; no target-GPU performance evidence is present.
+
+No production geometry, gameplay or external assets were changed in this pass. AAA remains **not achieved**. Next work should add a deterministic, side-on limb close-up to the Windows artifact (or restore the diagnostics bundle), inspect the actual rendered leg proportions, and only then decide whether the global vertical stretch must be replaced with segment/joint-aware articulation. Target-GPU benchmarking, the full weather/lighting and settlement control-scene matrix, and independent whole-game visual evaluation remain open blockers.
+
+
+
+## 2026-12-12 — harden terrain reach input and correct evidence lineage
+
+Three sequential passes on the existing PR #18 branch:
+
+1. **Solver guard:** inspected `_triceratops_leg_vertical_scale()`. Its previous `maxf(animal_scale, 0.001)` prevented division by zero but converted zero/negative animal scales into extreme reach requests before clamping. The solver now returns neutral scale 1.0 for non-finite terrain heights, non-finite animal scale, or animal scale <= 0.001. Valid positive scales retain the existing dimensional formula and 0.75–2.5 safety clamp.
+2. **Regression:** added explicit zero and negative animal-scale cases, requiring a finite neutral result. Existing nine contact cases, two terrain clamps, three valid herd-scale dimensional checks, topology and toe/claw checks remain unchanged.
+3. **Evidence lineage:** verified the exact PR branch against Actions artifact metadata. The 2026-12-06 Windows Build #282 and Godot validation #279 both ran on `bf6c26ab18139ec3c3f70b91f9f9405924850106`, not the previously reported `136a6c5c`. Both jobs passed. The Windows run uploaded a 38,638,110-byte executable artifact, a gameplay-preview MP4 (6,459,630 bytes), and preview diagnostics (6,149,079 bytes); these are pre-guard captures and must not be presented as validation of today's changes. Correct the earlier 2026-12-11 entry's head/artifact statement: its referenced #285 run belongs to a different historical branch state and is not the latest PR #18 evidence.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_legs.gd`, and this log. Commits: `dd17d6d3` (solver guard), `0fc7e136` (regression). GitHub Actions should validate the new branch head after this update. No local Godot runtime is available here, so today's new cases are not yet executed. The existing #279/#282 results prove only the pre-guard head. No visual inspection of today's code is claimed.
+
+Next: inspect exact-head CI and preview artifacts, then view the same herd-limb close-up. The current whole-leg vertical scaling remains provisional until rendered proportions are accepted; if visibly distorted, replace it with a segment/joint-aware rig rather than weakening the containment/contact tests. Target-GPU performance, full fixed-scene matrix and independent whole-game visual review remain blockers. AAA is **not achieved**; no third-party or protected RDR2 assets were added.
+
+
+
+## 2026-12-13 — exact-head visual review of triceratops, rock and saloon
+
+Resumed from PR #18 and verified the live refs before review: main remains `2b544751c94ecbb444b94a1b557df96e5ae0aeab`; the PR branch contains commit `cdd3995a6bfad460bac7eefdefa702023eba8b88`. No standalone open issues were returned; PR #18 remains open.
+
+Three sequential review passes were completed against the exact branch-head build:
+
+1. **Code and CI pass.** Re-read the terrain reach guard and the complete leg regression. The guard returns neutral reach for non-finite terrain/scale inputs and non-positive or degenerate animal scale; valid positive scales retain the 0.75–2.5 clamp. Queried Actions by exact SHA `cdd3995a`: Godot validation #289 and Windows Build #292 both completed successfully. All 34 Godot validation/export steps passed, including triceratops torso, legs, limb emergence, indexed loft, head, gait, frill and tail tests; terrain, rock LOD/collision, architecture/interior, vegetation, skin, preview-route checks; headless launch; and Windows x86_64 export. The Windows workflow passed script validation, runtime capture, export and all artifact uploads.
+
+2. **Triceratops rendered-art pass.** Downloaded and opened the actual #292 diagnostics artifact (artifact ID `16630616349`, 6,185,362 bytes; SHA-256 `15dca4604d17a7a649e4f2b0451367342fc4bd67bc5ffec227b09927d7c3436c`). Inspected `preview-herd-limb-close.png`, `preview-herd-tail-close.png` and `preview-herd-close.png` at 1280×720. The close-up confirms the current procedural model still has visibly abrupt, cuff-like limb/body transitions, small detached-looking toe/claw pads, and a long tail that reads as a thin flat wedge from this view. The whole-leg vertical reach scale passes mathematical/contact tests but the rendered proportions and joint transitions are not visually accepted. Do not merge on the basis of CI alone. Next anatomy task: replace the complete-limb vertical stretch with a segment/joint-aware deformation or locally articulated limb profile while retaining proximal containment and sole-contact regressions; add a fixed side-on neutral/stride comparison to the diagnostics.
+
+3. **World-art pass.** Inspected `preview-rock-close.png` and `preview-saloon-interior.png` from the same exact-head artifact. The rock has readable layered red sandstone bands and a strong silhouette, but large smooth/faceted areas and a visibly sharp lower cut remain. The saloon establishes a coherent warm timber interior and bar, but the shot is very dark, repetitive, and sparse in secondary furnishing/material detail; the light source is harsh and the room lacks convincing depth cues. These are concrete next art targets, not claims of final quality. The capture runtime log confirms Mesa llvmpipe/OpenGL 4.5 software rendering; Vulkan surface support was unavailable and SSAO/SDFGI/SSIL were disabled. This is a real rendered CI capture, but not target-GPU evidence.
+
+Evidence lineage correction: the #289 and #292 results are the first successful exact-head runs for `cdd3995a`; the older #279/#282 results belong to `bf6c26ab` and must not be used to validate the later solver guard. The #292 preview and diagnostics are current for `cdd3995a`. The 17-stop preview route completed in 57.59 seconds and produced the limb/tail close-ups, saloon interior and rock frames.
+
+No production geometry was changed in this review because the screenshots expose a clear art/rigging problem that should be addressed deliberately rather than patched with arbitrary primitive additions. Updated this log with the exact evidence and a specific continuation gate. AAA remains **not achieved**. Target-GPU frame-time/memory measurements, a complete fixed-scene weather/time-of-day matrix, and independent whole-game visual evaluation remain outstanding. No third-party or protected RDR2 assets were introduced.
+
+
+## 2026-12-15 — soften the triceratops tail taper
+
+Continued PR #18 from its live head after checking main, the open PR, CI history and the prior exact-head visual review. The previous diagnostics identified a long tail that read as a thin wedge. The body/tail open-ring weld, 28-vertex normal matching, 16 longitudinal rings and root tangent checks were already in place; this pass changes only the longitudinal radius profile, not the pelvis attachment datum or shared boundary.
+
+Three sequential passes:
+
+1. **Tail geometry:** softened the procedural radius exponent from 1.35 to 1.20. The root radius and first-order taper remain close to the existing pelvis tangent tolerance, while more volume is retained through the middle of the tail. Geometry remains original procedural content.
+2. **Regression:** extended `test_triceratops_tail.gd` to check complete loft rings, monotonically decreasing radius and a minimum mid-tail profile radius. The capped tip center is intentionally excluded from ring-only measurements. Existing exact boundary, normal, material-sharing, scale/yaw and sway checks remain intact.
+3. **Test correction and evidence gate:** corrected the ring iteration to exclude the merged cap-center vertex at the terminal Z plane; this avoids treating the cap as a 28-vertex loft ring. CI must now execute the updated regression and Windows export, then produce a fresh fixed-route tail close-up before the change can be visually accepted.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_tail.gd`, and this log. Commits: `ad0daf4c`, `9ba055d4`, `fd19092d`. No local Godot runtime or target GPU is available in this authoring environment, so no local test, export, rendered image, or performance improvement is claimed. AAA remains **not achieved**. Continue by inspecting exact-head Godot validation and Windows preview artifacts; if the taper regression or root-tangent tolerance fails, correct the profile rather than weakening attachment tests.
+
+
+## 2026-12-16 — restore mid-tail volume after preview inspection
+
+Inspected the exact-head #297 diagnostics artifact from commit a876d8d78fab23d76d3e4a2a0b773a667f9c5bb1. The actual `preview-herd-tail-close.png` confirms that the pelvis seam is attached, but the long middle section still reads as a flat, narrow wedge; the limb close-up also shows hard visual segmentation at the upper leg transitions. The previous #294 Godot validation and #297 Windows export succeeded on that pre-change head, and #297 uploaded Windows, Gameplay Preview and Preview Diagnostics artifacts.
+
+Three sequential implementation passes on the same PR branch:
+
+1. **Tail profile:** add a restrained `sin(PI*t)^2` midsection fullness envelope (25% maximum). It has zero derivative at the root and tip, preserving the existing pelvis boundary and first-order root tangent while retaining more volume through the middle.
+2. **Regression:** raise the minimum measured mid-tail radius from 0.19 m to 0.24 m. Existing monotonic taper, 28-vertex boundary, normal matching, root tangent, per-animal material and bounded-sway checks remain in place.
+3. **Evidence gate:** record the inspected artifact and distinguish pre-change CI from validation still required for the new head. The next Godot validation and Windows preview must pass, and the newly captured fixed-route tail close-up must be visually inspected before accepting the shape.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_tail.gd`, and this log. The geometry and test commits are `998a3c0b` and `23b4cf64`; this entry records the review gate. No claim is made that the new geometry has rendered or passed CI yet. AAA remains **not achieved**; limb emergence, skin response, environment art, target-GPU performance and independent whole-game evaluation remain open.
+
+
+## 2026-12-17 — Tail tangent regression correction
+
+- Audited PR #18 at head `d06c99cb3d3167b9c26995587e846281efaade12` and inspected Godot validation run #296.
+- The new tail test failed at the shared pelvis boundary: measured radial slopes were `-0.2153` (pelvis) and `-0.1683` (tail). The fuller-midsection exponent `1.20` changed the root derivative, contrary to the earlier comment.
+- Calibrated the tail taper exponent to `1.535` so the zero-slope fullness envelope can add midsection volume without changing the intended first-order boundary profile; tightened the regression tolerance from `0.025` to `0.005`.
+- Pending fresh Godot validation, Windows export, and a new preview capture. No visual acceptance is claimed until the new render is inspected.
+
+
+## 2026-12-18 — restore the triceratops mid-tail silhouette after CI regression
+
+Reviewed the current main, PR #18, open issues, exact-head CI and the Windows preview artifact for branch head `bdcd17fd`. Godot validation #50118022761 imported the project and passed the body, leg, limb-emergence, loft-smoothing, head, gait and frill regressions, then failed `test_triceratops_tail.gd`: the measured mid-tail radius did not exceed 0.24 m. The Windows build #50118022815 succeeded and produced executable, preview and diagnostics artifacts, but its success does not override the failed validation.
+
+Three sequential corrective passes on the existing PR branch:
+
+1. **Profile correction:** reduced the tapered-tail exponent from 1.535 to 1.35. This restores volume through the middle while keeping the same zero-slope fullness envelope at both ends; the root tangent remains close to the pelvis profile.
+2. **Numerical regression:** retain the 0.24 m minimum and additionally compare the measured seventh ring against the authored 1.35-power profile within 3 mm. The failure message now reports measured and expected radii rather than only a generic wedge warning.
+3. **Evidence and acceptance gate:** record the exact failed check, the successful-but-not-validating Windows artifact, and the requirement to rerun both workflows and inspect the new fixed-route close-up on the corrective head.
+
+The corrective source/test/log commits are on this branch. No new Godot test, Windows export, or post-fix render has yet run for these commits. AAA remains not achieved; software-renderer captures and target-GPU performance/independent whole-game evaluation remain blockers.
+
+
+## 2026-12-19 — recover mid-tail volume while preserving the pelvis tangent
+
+The exact-head Godot validation #300 failed in the triceratops tail regression; Windows Build #303 passed but is not a substitute for the failed validation. The test job stopped at the tail step, so later environment tests did not execute. The earlier 1.35 taper exponent restored the measured mid-tail radius but moved the root radial derivative away from the pelvis value calibrated at exponent 1.535. Reworked the independent fullness envelope instead: retain exponent 1.35 for the minimum-volume constraint and raise the zero-derivative midsection fullness amplitude from 0.25 to 0.42. Since sin²(PI*t) has zero derivative at t=0 and t=1, this adds mid-tail volume without changing the analytic root derivative. Updated the exact seventh-ring expected-radius regression to use the same authored amplitude and retained the 3 mm measurement tolerance. This is a source/math correction only; fresh Godot validation and Windows preview on the new exact head are still required. No post-fix render has been inspected. AAA remains unachieved.
+
+
+## 2026-12-20 — preserve the discrete pelvis tangent before mid-tail fullness
+
+Reviewed exact-head Godot validation #50516267620 for `7fc7e589`. Body, leg, limb-emergence, loft-smoothing, head, gait and frill tests passed; the tail regression then failed with measured root radial slopes `-0.2153` (pelvis) and `-0.1753` (tail). The 0.42 `sin²(PI*t)` envelope has zero analytic derivative at the root, but the mesh/test use finite rings: its value at the first non-root ring changes the measured secant slope. The earlier comment incorrectly treated the analytic derivative as sufficient evidence for the discrete mesh.
+
+Three sequential corrective passes:
+
+1. **Mesh profile:** retain the 1.35 taper exponent and 0.42 fullness amplitude, but remap the fullness envelope to start at the first non-root ring. The first pelvis-to-tail interval therefore remains on the unmodified taper, matching the test's discrete root-slope measurement; the envelope then fills the middle.
+2. **Regression expectation:** calculate the seventh-ring expected radius from the same delayed envelope, retaining the 0.24 m minimum, 3 mm profile tolerance, monotonic taper, shared 28-vertex boundary and tangent checks.
+3. **Evidence record:** document why the prior analytic argument was insufficient and require exact-head Godot validation, Windows export and a fresh tail close-up before visual acceptance.
+
+This change is source/math-derived, not yet validated by Godot. No post-fix render is available. AAA remains unachieved; software-renderer evidence, target-GPU performance and independent whole-game review remain outstanding.
+
+
+## 2026-12-23 — exact-head visual review and proximal-cap regression
+
+Reviewed the actual diagnostic ZIP from Windows Build #308 for head `5fcbe66d2a506e7965dec4c1152845e0f514425b` (created 2026-12-22 17:07 UTC). Godot validation #305 and Windows Build #308 both completed successfully. Inspected the 1280×720 tail close-up, limb close-up, sandstone close-up and saloon interior.
+
+Three passes:
+1. **Animal visual review:** tail/pelvis gap is not visible in the reviewed side frame, but the proximal limb roots still show hard cap/shading boundaries and narrow dark gaps. A width-only body-envelope assertion does not prove that the entire closed cap perimeter is buried.
+2. **Regression strengthening:** extended `tests/test_triceratops_limb_emergence.gd` to sample every proximal cap perimeter vertex against the local torso loft cross-section. The test now rejects cap vertices reaching the torso envelope boundary, in addition to the existing minimum 45 mm width margin, broad root, anchored datum and terrain-scaled reach checks. This is a conservative geometric containment guard, not a substitute for rendered visual review.
+3. **Environment/evidence review:** documented the broad flat-topped faceted sandstone silhouette, repeated soil response, sparse repeated vegetation and sparse saloon interior in `quality-reviews/2026-12-23-fixed-route-review.md`. These become subsequent art priorities after the limb seam.
+
+The regression change is committed as `420603d3dee111441f539d8405e64feb25fa79d3`. It is the current PR #18 head; no workflow run is visible for this exact new head yet. The prior successful #305/#308 results apply only to `5fcbe66d`, not to the new assertion. Do not merge until the new head passes Godot validation and Windows export and the updated limb close-up is inspected.
+
+The reviewed CI renderer is Mesa llvmpipe/OpenGL Compatibility, not target hardware. AAA remains **not achieved**; target-GPU performance, full weather/lighting and world-scene coverage, and independent whole-game visual evaluation remain open.
+
+
+## 2026-12-24 — correct limb-cap containment coordinates
+
+Resumed from the live PR #18 head `420603d3dee111441f539d8405e64feb25fa79d3` after checking `main` (`2b544751c94ecbb444b94a1b557df96e5ae0aeab`), the open PR, exact-head Actions and prior evidence. The latest limb-cap regression introduced on 2026-12-23 measured each cap vertex using its limb-local X coordinate without adding the pivot's left/right offset. Since the pivots are at X = ±0.60 m, this could falsely classify both caps as centered beneath the torso and was not a valid full-perimeter containment test.
+
+Three sequential passes:
+
+1. **Coordinate-space correction:** transform each cap vertex with `pivot.transform * vertex` into the animal-local frame before comparing it with the body loft. This includes the pivot translation, vertical reach scale and any local rotation/scale, while the mesh child is authored at zero local transform.
+2. **Cross-section correction:** compute both X and Y centers of the sampled torso ring and normalize the transformed cap point relative to that center. The previous helper centered only the Y axis; the new ellipse test now uses the measured cross-section center in both dimensions.
+3. **Evidence and acceptance gate:** preserve the existing four-limb, 45 mm lateral burial, broad-root and anchored-datum checks. Record that the latest Windows Build #310 succeeded and uploaded preview/diagnostic artifacts for the pre-correction head, while Godot validation #307 was cancelled before installation/import and ran no tests. Fresh Godot validation, Windows export and a new limb close-up are required on the corrected head.
+
+Changed file: `tests/test_triceratops_limb_emergence.gd`. Commit: `d5fe0e66778bc32eb6f65680333eb563e11801c4`. No local Godot runtime is available in this authoring environment, so the new regression has not been executed here. The prior #310 Windows preview is not evidence for the coordinate correction. AAA remains **not achieved**; CI still uses Mesa llvmpipe and there is no target-GPU benchmark or independent whole-game art evaluation.
+
+
+
+## 2026-12-25 — replace invalid fixed-Z limb-cap sampling with triangle-plane intersections
+
+Resumed from the exact live PR #18 head `c45a70a76f26e1184891d42c9ff0998c5c8599c9`. Verified `main` remains `2b544751c94ecbb444b94a1b557df96e5ae0aeab`, PR #18 is open, and no standalone open issues are listed. Exact-head Godot validation #310 failed in the newly added limb-emergence regression: the torso-slice helper returned zero samples for the first proximal cap. The exact-head Windows Build #313 succeeded and uploaded the executable, preview video and diagnostics, but cannot override the failed validation.
+
+Three sequential passes:
+
+1. **Failure diagnosis:** inspected the failed job log and the actual triceratops body/leg loft generators. The body is a swept loft with depth varying around each ring; its vertices do not share a constant Z plane. Grouping body vertices by near-identical Z therefore cannot reconstruct the torso cross-section at each cap point. This was a test-geometry assumption error, not evidence that the limb itself failed containment.
+2. **Regression correction:** replaced fixed-Z vertex grouping and the approximate ellipse test with direct intersections of the indexed torso triangles against each proximal cap sample's Y/Z plane. Barycentric interpolation produces the left/right X bounds of the actual mesh at that point. The transformed cap vertex must remain at least 10 mm inside both bounds. Existing four-limb, 45 mm lateral burial, broad-root, anchored datum and terrain-reach assertions remain unchanged.
+3. **Evidence and acceptance gate:** recorded the exact failure, its geometric cause, and the requirement to rerun Godot validation plus Windows export on the new exact head. The successful #313 preview is pre-correction and must not be used to visually accept this change.
+
+Changed file in the corrective commit: `tests/test_triceratops_limb_emergence.gd`. Commit: `5a1490a095d9cce7989be194f53953e48f263e22`. This authoring environment has no local Godot runtime, so the new triangle-intersection regression has not been executed locally. No new render or performance result is claimed. AAA remains **not achieved**; CI still uses software rendering and target-GPU performance, the full weather/settlement/animal scene matrix, and independent whole-game visual evaluation remain open blockers.
+
+Next: inspect exact-head CI for `5a1490a0`; if the triangle-plane intersection test fails, diagnose its first failing cap vertex from the emitted values rather than weakening the containment threshold. If it passes, inspect a fresh limb close-up from that same HEAD before considering the rig visually accepted.
