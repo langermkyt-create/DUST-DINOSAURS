@@ -921,3 +921,19 @@ Three sequential passes:
 3. **Evidence and acceptance gate:** preserve the existing four-limb, 45 mm lateral burial, broad-root and anchored-datum checks. Record that the latest Windows Build #310 succeeded and uploaded preview/diagnostic artifacts for the pre-correction head, while Godot validation #307 was cancelled before installation/import and ran no tests. Fresh Godot validation, Windows export and a new limb close-up are required on the corrected head.
 
 Changed file: `tests/test_triceratops_limb_emergence.gd`. Commit: `d5fe0e66778bc32eb6f65680333eb563e11801c4`. No local Godot runtime is available in this authoring environment, so the new regression has not been executed here. The prior #310 Windows preview is not evidence for the coordinate correction. AAA remains **not achieved**; CI still uses Mesa llvmpipe and there is no target-GPU benchmark or independent whole-game art evaluation.
+
+
+
+## 2026-12-25 — replace invalid fixed-Z limb-cap sampling with triangle-plane intersections
+
+Resumed from the exact live PR #18 head `c45a70a76f26e1184891d42c9ff0998c5c8599c9`. Verified `main` remains `2b544751c94ecbb444b94a1b557df96e5ae0aeab`, PR #18 is open, and no standalone open issues are listed. Exact-head Godot validation #310 failed in the newly added limb-emergence regression: the torso-slice helper returned zero samples for the first proximal cap. The exact-head Windows Build #313 succeeded and uploaded the executable, preview video and diagnostics, but cannot override the failed validation.
+
+Three sequential passes:
+
+1. **Failure diagnosis:** inspected the failed job log and the actual triceratops body/leg loft generators. The body is a swept loft with depth varying around each ring; its vertices do not share a constant Z plane. Grouping body vertices by near-identical Z therefore cannot reconstruct the torso cross-section at each cap point. This was a test-geometry assumption error, not evidence that the limb itself failed containment.
+2. **Regression correction:** replaced fixed-Z vertex grouping and the approximate ellipse test with direct intersections of the indexed torso triangles against each proximal cap sample's Y/Z plane. Barycentric interpolation produces the left/right X bounds of the actual mesh at that point. The transformed cap vertex must remain at least 10 mm inside both bounds. Existing four-limb, 45 mm lateral burial, broad-root, anchored datum and terrain-reach assertions remain unchanged.
+3. **Evidence and acceptance gate:** recorded the exact failure, its geometric cause, and the requirement to rerun Godot validation plus Windows export on the new exact head. The successful #313 preview is pre-correction and must not be used to visually accept this change.
+
+Changed file in the corrective commit: `tests/test_triceratops_limb_emergence.gd`. Commit: `5a1490a095d9cce7989be194f53953e48f263e22`. This authoring environment has no local Godot runtime, so the new triangle-intersection regression has not been executed locally. No new render or performance result is claimed. AAA remains **not achieved**; CI still uses software rendering and target-GPU performance, the full weather/settlement/animal scene matrix, and independent whole-game visual evaluation remain open blockers.
+
+Next: inspect exact-head CI for `5a1490a0`; if the triangle-plane intersection test fails, diagnose its first failing cap vertex from the emitted values rather than weakening the containment threshold. If it passes, inspect a fresh limb close-up from that same HEAD before considering the rig visually accepted.
