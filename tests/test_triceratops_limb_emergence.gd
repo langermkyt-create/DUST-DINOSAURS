@@ -40,10 +40,6 @@ func _initialize() -> void:
 		if body_half_width <= 0.0:
 			_fail(world, "The shoulder/hip barrel must cover the limb-root cap; leg=%s pivot=%s cap_y=%.4f body_slice_half_width=%.4f m." % [pivot.name, str(pivot.position), root_top_y, body_half_width])
 			return
-		# Check the complete cap perimeter in the animal's local frame. Using
-		# pivot.transform includes the non-zero left/right root offset, scale,
-		# and any future local articulation; omitting the root X offset makes
-		# both sides appear falsely centered beneath the torso.
 		var body_indices: PackedInt32Array = body.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX]
 		var cap_checks := _verify_root_cap_inside_body(body_vertices, body_indices, leg_vertices, pivot)
 		if cap_checks < 12:
@@ -65,21 +61,22 @@ func _initialize() -> void:
 
 func _verify_root_cap_inside_body(body_vertices: PackedVector3Array, body_indices: PackedInt32Array, leg_vertices: PackedVector3Array, pivot: Node3D) -> int:
 	var checked := 0
+	var cap_vertex_index := 0
 	for vertex in leg_vertices:
 		if absf(vertex.y - 0.04) > 0.0001:
+			cap_vertex_index += 1
 			continue
-		# Transform each proximal cap sample into the animal-local frame. The
-		# body loft has elliptical depth, so grouping its vertices by identical
-		# Z cannot reconstruct a cross-section; intersect the actual triangles
-		# with the cap sample's Y/Z plane instead.
 		var body_local: Vector3 = pivot.transform * vertex
 		var x_bounds := _body_cross_section_x_bounds(body_vertices, body_indices, body_local.y, body_local.z)
 		if x_bounds.x >= x_bounds.y:
+			push_error("No torso triangle intersects proximal cap sample: leg=%s vertex=%d local=%s bounds=%s" % [pivot.name, cap_vertex_index, str(body_local), str(x_bounds)])
 			return 0
 		const SURFACE_CLEARANCE := 0.01
 		if body_local.x <= x_bounds.x + SURFACE_CLEARANCE or body_local.x >= x_bounds.y - SURFACE_CLEARANCE:
+			push_error("Proximal cap sample is outside torso envelope: leg=%s vertex=%d local=%s bounds=%s clearance=%.3f" % [pivot.name, cap_vertex_index, str(body_local), str(x_bounds), SURFACE_CLEARANCE])
 			return 0
 		checked += 1
+		cap_vertex_index += 1
 	return checked
 
 
@@ -128,8 +125,6 @@ func _body_slice_half_width(vertices: PackedVector3Array, target_z: float, targe
 	for vertex in vertices:
 		if absf(vertex.z - nearest_z) <= 0.001:
 			ring.append(vertex)
-	# Indexed meshes can retain tiny float-rounding differences in Z after
-	# SurfaceTool.index(); group the sampled ring with a scale-safe tolerance.
 	if ring.size() < 24:
 		return -1.0
 	var center_y := 0.0
