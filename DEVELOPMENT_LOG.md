@@ -937,3 +937,18 @@ Three sequential passes:
 Changed file in the corrective commit: `tests/test_triceratops_limb_emergence.gd`. Commit: `5a1490a095d9cce7989be194f53953e48f263e22`. This authoring environment has no local Godot runtime, so the new triangle-intersection regression has not been executed locally. No new render or performance result is claimed. AAA remains **not achieved**; CI still uses software rendering and target-GPU performance, the full weather/settlement/animal scene matrix, and independent whole-game visual evaluation remain open blockers.
 
 Next: inspect exact-head CI for `5a1490a0`; if the triangle-plane intersection test fails, diagnose its first failing cap vertex from the emitted values rather than weakening the containment threshold. If it passes, inspect a fresh limb close-up from that same HEAD before considering the rig visually accepted.
+
+
+## 2026-12-26 — instrument exact limb-cap containment failure
+
+Resumed from PR #18 and verified the current main base remains 2b544751c94ecbb444b94a1b557df96e5ae0aeab; PR #18 is still open, and the repository has no standalone open issues. The exact prior head 1a8199035496fbbbe4c0a2b88f1cf92a9db75068 has Godot validation run #312 failed and Windows Build #315 passed. The Windows run uploaded the executable, gameplay preview and diagnostics, but those artifacts cannot override the failed geometry test.
+
+Three sequential passes:
+
+1. **Failure diagnosis:** retrieved the exact job log for Godot validation #312. Project import, continuous torso anatomy and leg/terrain tests passed. The limb-emergence test failed on pivot 1 with checked=0; later tests and export were skipped. The failure was localized to the new projected-triangle cross-section test, not to script parsing or the earlier anatomy tests.
+2. **Diagnostic instrumentation:** added a per-cap-vertex failure report that distinguishes (a) no torso triangle covering the sample's Y/Z projection from (b) a sample lying outside the resulting X envelope. It records the leg, cap vertex index, animal-local point, measured bounds and clearance. The existing 10 mm surface clearance, 45 mm envelope burial, four-limb requirement and broad-root checks remain unchanged; no threshold was weakened.
+3. **Evidence and next gate:** confirmed the diagnostic test file is present on the PR branch and committed the instrumentation. The current diagnostic commit is 50a7517f555fb5750618bd6afea0e1567eb11e8f. At the time of this log update, GitHub had not yet exposed a workflow run for this new exact commit. No new test pass or visual acceptance is claimed. The previous #315 artifacts belong to 1a819903 and are pre-instrumentation.
+
+Changed file in the diagnostic commit: tests/test_triceratops_limb_emergence.gd. Next: inspect exact-head Godot validation after it appears. Use the emitted first failing point to decide whether projected-triangle coverage is missing due to projection degeneracy or whether the cap genuinely reaches beyond the torso. Preserve physical containment thresholds; correct the geometry/query, not the assertion. If the test passes, inspect a fresh limb close-up from that same head.
+
+AAA remains **not achieved**. CI renders through software Mesa; target-GPU performance, representative weather/lighting and world-scene coverage, and independent whole-game art evaluation remain outstanding.
