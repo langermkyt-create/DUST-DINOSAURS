@@ -952,3 +952,16 @@ Three sequential passes:
 Changed file in the diagnostic commit: tests/test_triceratops_limb_emergence.gd. Next: inspect exact-head Godot validation after it appears. Use the emitted first failing point to decide whether projected-triangle coverage is missing due to projection degeneracy or whether the cap genuinely reaches beyond the torso. Preserve physical containment thresholds; correct the geometry/query, not the assertion. If the test passes, inspect a fresh limb close-up from that same head.
 
 AAA remains **not achieved**. CI renders through software Mesa; target-GPU performance, representative weather/lighting and world-scene coverage, and independent whole-game art evaluation remain outstanding.
+
+
+## 2026-12-27 — move hind limb roots onto the pelvic barrel
+
+Resumed from PR #18 head `c84b9fd442037b7290aa464c856a9ad121e23db2`. Checked current `main` (`2b544751c94ecbb444b94a1b557df96e5ae0aeab`), latest PR head, open issues and exact-head GitHub Actions. Godot validation run #51981360322 failed after import, torso and leg tests passed; the limb-emergence test reported the first real containment violation on hind pivot 1: the cap sample was at animal-local `(-0.491844, 1.207333, 1.331891)`, while the torso intersection bounds were `(-0.495523, 0.495518)`. Windows Build #51981360320 succeeded, but its artifact is not validation of the failed geometry assertion.
+
+Three sequential passes:
+
+1. **Geometry diagnosis and correction:** traced the failing sample to the hind-leg root at Z=0.98. Its proximal cap extends to approximately Z=1.33, where the body loft has already narrowed into the tail transition (body half-width profile falls to about 0.48 m). The hind limb was therefore attached too far back on the tapered pelvis. Moved the hind root forward to Z=0.45 so its broad proximal cap intersects the wider pelvic barrel; fore roots remain at Z=-0.86. Terrain contact is still sampled beneath each relocated foot, and the original limb loft dimensions and clearance thresholds are unchanged.
+2. **Regression strengthening:** extended the live four-limb test to assert the authored fore/hind attachment stations (Z=-0.86 and Z=0.45) before checking every proximal cap vertex against actual indexed torso triangle intersections. Kept the 10 mm surface clearance and 45 mm lateral burial requirements; no test threshold was weakened.
+3. **Evidence and acceptance gate:** recorded the exact failing point, the geometric cause, and the need for fresh exact-head Godot validation, Windows export, and a visually inspected limb close-up. The prior successful Windows build is explicitly treated as pre-fix evidence only.
+
+Changed files: `scripts/world.gd`, `tests/test_triceratops_limb_emergence.gd`, and this log. No local Godot runtime is available in this authoring environment; the corrective tests and render must be confirmed by GitHub Actions before acceptance. AAA remains **not achieved**. Continue from the exact corrective head and inspect its first Godot validation result; if containment still fails, use the next emitted point to refine the root station without relaxing physical margins.
