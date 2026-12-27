@@ -3147,7 +3147,7 @@ func _make_triceratops(pos: Vector3, size: float, yaw: float) -> void:
 	# Keep the original broad proximal limb radii, but seat each root farther
 	# under the widened shoulder/hip barrel so its closed top cap stays buried.
 	for x in [-0.60, 0.60]:
-		for z in [-0.86, 0.98]:
+		for z in [-0.86, 0.45]:
 			var sole_offset_z := -0.28 if z < 0.0 else -0.29
 			var sole_local := Vector3(x, 0.0, z + sole_offset_z)
 			var foot_world := pos + sole_local.rotated(Vector3.UP, yaw) * size
