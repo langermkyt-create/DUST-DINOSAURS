@@ -22,6 +22,10 @@ func _initialize() -> void:
 			_fail(world, "Triceratops limb roots must use the revised under-barrel attachment line.")
 			return
 		var front_leg := pivot.position.z < 0.0
+		var expected_root_z := -0.86 if front_leg else 0.45
+		if absf(pivot.position.z - expected_root_z) > 0.0001:
+			_fail(world, "Triceratops hind roots must sit beneath the broad pelvic barrel, not on its taper; leg=%s z=%.3f expected=%.3f." % [pivot.name, pivot.position.z, expected_root_z])
+			return
 		var leg_mass := pivot.get_node_or_null("TriceratopsLegMass") as MeshInstance3D
 		if leg_mass == null or leg_mass.mesh == null:
 			_fail(world, "Every limb pivot must retain its authored continuous loft.")
