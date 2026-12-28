@@ -965,3 +965,20 @@ Three sequential passes:
 3. **Evidence and acceptance gate:** recorded the exact failing point, the geometric cause, and the need for fresh exact-head Godot validation, Windows export, and a visually inspected limb close-up. The prior successful Windows build is explicitly treated as pre-fix evidence only.
 
 Changed files: `scripts/world.gd`, `tests/test_triceratops_limb_emergence.gd`, and this log. No local Godot runtime is available in this authoring environment; the corrective tests and render must be confirmed by GitHub Actions before acceptance. AAA remains **not achieved**. Continue from the exact corrective head and inspect its first Godot validation result; if containment still fails, use the next emitted point to refine the root station without relaxing physical margins.
+
+
+## 2026-12-28 — inspect limb close-up and tighten evidence framing
+
+Resumed from the live PR #18 head `a9c16f4bbf305e113eb9f6433c4d1c0094c299e5`. Verified `main` remains `2b544751c94ecbb444b94a1b557df96e5ae0aeab`, PR #18 is open and 132 commits ahead with no divergence, no standalone open issues are listed, and exact-head Godot validation plus Windows Build both completed successfully on 2026-12-27. Godot validation passed all 31 listed steps, including the four-limb emergence regression, dinosaur anatomy, desert vegetation/material, architecture/interior, rock LOD/collision, route framing, launch and Windows export. Windows Build produced gameplay preview and diagnostics artifacts.
+
+Downloaded and inspected the actual 1280×720 `preview-herd-limb-close.png` and `preview-herd-tail-close.png` from Windows Build #52146357046. The shots confirm the current cap-containment assertions pass on that head, but they also reveal that the limb inspection frame is too wide to judge the shoulder transition cleanly; hard, plate-like boundaries remain visible around the upper limb roots. This is a visual limitation, not a failed test, and the old image does not validate any subsequent route edits.
+
+Three sequential passes:
+
+1. **Evidence review:** confirmed the exact-head CI results and inspected the real diagnostics images rather than relying on prior summaries. The limb stop leaves the lead animal about 8.7 m from the camera, so the image spends too much of its 1280×720 frame on empty foreground/background for close anatomy review.
+2. **Control-route correction:** moved only the `herd_limb_close` camera origin from X=-39.5 to X=-36.5 (Z=-50.0 unchanged), reducing the horizontal distance to the lead animal while preserving the authored target at the near forelimb. No gameplay camera, model geometry, animation or world placement changed.
+3. **Regression and evidence gate:** tightened the route-safety regression's maximum lead-animal distance from 9.5 m to 7.5 m throughout the tail-to-limb transition; the existing 5.5 m minimum and 8 m secondary-herd clearance remain. The next exact-head Godot validation and Windows preview must pass, and the new limb close-up must be visually inspected before accepting the framing.
+
+Changed files: `scripts/world.gd`, `tests/test_preview_route.gd`, and this log. Commits: `868228ff` (camera framing), `4d19d5b0` (route regression). The final log update is being committed separately. No new render or performance result exists yet for these route changes. AAA remains **not achieved**: the inspected animal still has visibly segmented limb/body transitions and simplified skin response; CI uses Mesa llvmpipe rather than target hardware, and whole-game independent visual review plus target-GPU performance remain outstanding.
+
+Next: verify exact-head CI for the new route commits, inspect the updated limb frame, and then address the actual geometry/material transition rather than treating a better camera angle as an art fix.
