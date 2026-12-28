@@ -241,7 +241,7 @@ func _route_approaches_limb_safely(route: Array) -> bool:
 		var sample := start.lerp(finish, float(sample_index) / 20.0)
 		var sample_xz := Vector2(sample.x, sample.z)
 		var lead_distance := sample_xz.distance_to(herd_centers[0])
-		if lead_distance < 5.5 or lead_distance > 9.5:
+		if lead_distance < 5.5 or lead_distance > 7.5:
 			return false
 		for herd_index in range(1, herd_centers.size()):
 			if sample_xz.distance_to(herd_centers[herd_index]) < 8.0:
