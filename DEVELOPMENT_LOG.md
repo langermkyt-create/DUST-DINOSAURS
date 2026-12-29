@@ -982,3 +982,18 @@ Three sequential passes:
 Changed files: `scripts/world.gd`, `tests/test_preview_route.gd`, and this log. Commits: `868228ff` (camera framing), `4d19d5b0` (route regression). The final log update is being committed separately. No new render or performance result exists yet for these route changes. AAA remains **not achieved**: the inspected animal still has visibly segmented limb/body transitions and simplified skin response; CI uses Mesa llvmpipe rather than target hardware, and whole-game independent visual review plus target-GPU performance remain outstanding.
 
 Next: verify exact-head CI for the new route commits, inspect the updated limb frame, and then address the actual geometry/material transition rather than treating a better camera angle as an art fix.
+
+
+## 2026-12-29 — reconcile limb close-up route assertion with authored camera
+
+Resumed from the live PR #18 head `01c6cf9989ea0bfbee6f67877d5fdccb90bac39f`. Rechecked default branch `main` at `2b544751c94ecbb444b94a1b557df96e5ae0aeab`, PR #18 (open, based on main), the open issue list (none), and both exact-head workflow runs from 2026-12-28: Windows Build #52350985202 and Godot validation/export #52350985514. Both failed in script validation / preview-route regression before any new preview capture or Windows executable export.
+
+Three sequential passes:
+
+1. **Failure localization:** read both failed job logs and the full `tests/test_preview_route.gd` plus the authored `herd_limb_close` waypoint in `scripts/world.gd`. All preceding Godot regressions passed, including torso, legs, limb emergence, loft smoothing, head, gait, tail, rock LOD/collision, building/interior, terrain, materials, vegetation and tyrannosaur tests. The route test then failed because its final limb-distance assertion still demanded 8.0–9.5 m, while the authored camera had intentionally been moved closer to `Vector3(-36.5, ..., -50.0)`; its horizontal distance from the lead herd center `(-31,-52)` is about 5.85 m. The route-transition helper already enforces the matching 5.5–7.5 m range. This was an internally contradictory test, not evidence that the scene geometry regressed.
+2. **Targeted correction:** changed only the final `herd_limb_close` horizontal-distance assertion and its diagnostic text to the same 5.5–7.5 m band already enforced across the tail-to-limb transition. Kept the 8 m clearance from the two other herd members and the authored camera target unchanged. The edit is committed as `a67e1471f2752c291661486b291031d6443e6a3a`.
+3. **Review and evidence gate:** confirmed the replacement is limited to the stale final assertion; no gameplay camera, animal geometry, animation, route waypoint, or physical threshold was altered. A fresh exact-head Godot validation and Windows Build must now run. The failed #52350985202/#52350985514 runs produced no new gameplay preview or executable, so no visual acceptance is claimed for this correction.
+
+Changed file: `tests/test_preview_route.gd`. Continue from the new branch HEAD, inspect exact-head CI, then inspect the newly generated `preview-herd-limb-close.png` before accepting the camera framing. If route safety fails, preserve the 5.5 m lead-animal minimum and 8 m secondary-herd clearance; do not weaken either.
+
+AAA remains **not achieved**. Current CI uses software rendering rather than a declared target GPU, no target-hardware benchmark exists, and the full representative weather/lighting/world route matrix plus independent whole-game visual evaluation remain open blockers.
