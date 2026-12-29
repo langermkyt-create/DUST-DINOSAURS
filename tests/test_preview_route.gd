@@ -173,8 +173,8 @@ func _initialize() -> void:
 		_fail("Limb-emergence close-up must aim at the lead animal's near forelimb root beneath the shoulder barrel.")
 		return
 	var limb_camera_distance := Vector2(limb_close["position"].x + 31.0, limb_close["position"].z + 52.0).length()
-	if limb_camera_distance < 8.0 or limb_camera_distance > 9.5:
-		_fail("Limb-emergence camera must hold an 8–9.5 m west-side three-quarter view.")
+	if limb_camera_distance < 5.5 or limb_camera_distance > 7.5:
+		_fail("Limb-emergence camera must hold a safe 5.5–7.5 m west-side three-quarter view.")
 		return
 	var predator_position: Vector3 = waypoints["tyrannosaur_vista"]["position"]
 	var predator_distance := Vector2(predator_position.x - 70.0, predator_position.z + 112.0).length()
