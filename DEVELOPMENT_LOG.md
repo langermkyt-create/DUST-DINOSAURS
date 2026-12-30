@@ -997,3 +997,20 @@ Three sequential passes:
 Changed file: `tests/test_preview_route.gd`. Continue from the new branch HEAD, inspect exact-head CI, then inspect the newly generated `preview-herd-limb-close.png` before accepting the camera framing. If route safety fails, preserve the 5.5 m lead-animal minimum and 8 m secondary-herd clearance; do not weaken either.
 
 AAA remains **not achieved**. Current CI uses software rendering rather than a declared target GPU, no target-hardware benchmark exists, and the full representative weather/lighting/world route matrix plus independent whole-game visual evaluation remain open blockers.
+
+
+## 2026-12-30 — remove visible proximal cap plates from triceratops limbs
+
+Resumed from the live PR #18 head `acc1df6440c38f3a019f4f45473939769c655f5e`. Rechecked the repository default branch, PR #18 metadata, open issues and exact-head GitHub Actions. The repository default branch is `main`; PR #18 remains open, based on main at `2b544751c94ecbb444b94a1b557df96e5ae0aeab`, with no standalone open issues. Godot validation run #52574008325 and Windows Build #52574008312 both passed on exact head `acc1df64`. Godot completed all 34 job steps, including the triceratops limb-emergence and route regressions, and exported the Windows x86_64 executable. Windows Build uploaded the executable, gameplay preview and preview diagnostics.
+
+Downloaded the actual `DUST-DINOSAURS-Preview-Diagnostics` artifact (run #52574008312) and inspected `preview-herd-limb-close.png`, `preview-herd-tail-close.png`, `preview-rock-close.png` and `preview-saloon-interior.png`. The 1280×720 limb image shows four distinct flat, polygonal proximal disks protruding from the body shell; the previous containment regression proved their perimeter sat inside the torso envelope but did not prove the disk itself was hidden. The tail close-up still reads as a separate broad taper, the sandstone has large faceted planes and repeated strata, and the saloon remains sparse. Runtime log confirms Mesa llvmpipe/OpenGL Compatibility, with Vulkan surface extension unavailable and SSAO/SDFGI/SSIL disabled; these captures are visual diagnostics only, not target-GPU performance evidence.
+
+Three sequential passes:
+
+1. **Evidence review:** correlated exact-head CI success with the real limb close-up. Identified the visible planar root caps as the immediate artifact, not a camera or route failure.
+2. **Geometry correction:** changed `_make_triceratops_leg_mesh()` so the proximal shoulder/hip ring is open and remains buried inside the torso. Removed only the proximal cap fan; retained the distal sole cap, all loft side faces, limb radii, pivots, terrain contact and gait. Commit: `acd09301750b6af93d010c635a2ccfb998578932`.
+3. **Regression and evidence gate:** extended `tests/test_triceratops_limb_emergence.gd` to fail if the proximal cap center vertex is present, while retaining the existing full perimeter/body intersection checks, 10 mm surface clearance and 45 mm burial requirement. Commit: `a69a698db7fd37e71f7ec80857984e579c5695da`. This prevents a future reintroduction of the visible cap disk without weakening containment.
+
+Changed files in this follow-up: `scripts/world.gd` and `tests/test_triceratops_limb_emergence.gd`. The documentation update is committed separately. The new open-root mesh and added regression have **not yet run** in Godot or Windows CI, and no post-change screenshot exists. Do not treat the previous #52574008312 image as evidence that the new geometry is fixed. Next: run full Godot validation and Windows export on the new exact head, inspect the refreshed limb close-up for remaining intersection seams or silhouette pinching, and correct the mesh if the body/limb overlap exposes an open gap.
+
+AAA remains **not achieved**. Current CI uses software Mesa llvmpipe, no target-GPU benchmark exists, and the inspected dinosaur, sandstone and saloon images still show substantial geometry/material/detail limitations. Independent whole-game visual evaluation and the representative weather/lighting/settlement/animal scene matrix remain outstanding.
