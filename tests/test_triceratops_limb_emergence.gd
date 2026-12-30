@@ -31,6 +31,14 @@ func _initialize() -> void:
 			_fail(world, "Every limb pivot must retain its authored continuous loft.")
 			return
 		var leg_vertices: PackedVector3Array = leg_mass.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var proximal_cap_center_present := false
+		for vertex in leg_vertices:
+			if vertex.distance_to(Vector3(0.0, 0.04, 0.0)) < 0.0001:
+				proximal_cap_center_present = true
+				break
+		if proximal_cap_center_present:
+			_fail(world, "Buried proximal limb ring must stay open; a cap center creates a visible flat plate at the torso intersection.")
+			return
 		var root_radius := _root_radius_x(leg_vertices)
 		var minimum_root := 0.30 if front_leg else 0.34
 		if root_radius < minimum_root:
