@@ -2660,15 +2660,13 @@ func _make_triceratops_leg_mesh(front_leg: bool) -> ArrayMesh:
 			surface.add_vertex(b)
 			surface.add_vertex(next_ring_next)
 			surface.add_vertex(c)
-	var top := profiles[0]
+	# The proximal ring is intentionally open: it is buried inside the torso,
+	# so a disk here would render as the flat plate visible in limb close-ups.
+	# Keep only the distal sole cap, which closes the weight-bearing foot.
 	var bottom := profiles[profiles.size() - 1]
-	var top_center := Vector3(0.0, top.x, top.y)
 	var bottom_center := Vector3(0.0, bottom.x, bottom.y)
 	for segment in range(segment_count):
 		var next_segment := (segment + 1) % segment_count
-		surface.add_vertex(top_center)
-		surface.add_vertex(rings[0][next_segment])
-		surface.add_vertex(rings[0][segment])
 		surface.add_vertex(bottom_center)
 		surface.add_vertex(rings[rings.size() - 1][segment])
 		surface.add_vertex(rings[rings.size() - 1][next_segment])
