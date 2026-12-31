@@ -18,8 +18,8 @@ func _initialize() -> void:
 		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		var bounds: AABB = leg_mesh.get_aabb()
-		if vertices.size() != 322 or indices.size() != 1920 or normals.size() != vertices.size():
-			_fail(world, "Triceratops leg loft must weld 16×20 ring vertices while preserving 640 triangles.")
+		if vertices.size() != 321 or indices.size() != 1860 or normals.size() != vertices.size():
+			_fail(world, "Triceratops leg loft must weld 16×20 ring vertices, keep the buried proximal ring open, and preserve 620 side/distal-cap triangles.")
 			return
 		if bounds.size.x < 0.60 or bounds.size.y < 1.10 or bounds.size.z < 0.70:
 			_fail(world, "Triceratops fore/hind loft bounds must retain a broad limb, full 1.16 m vertical profile and grounded foot; measured=%s." % str(bounds.size))
