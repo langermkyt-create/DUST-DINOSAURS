@@ -12,9 +12,17 @@ func _initialize() -> void:
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 		var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
-		if vertices.size() < 700 or vertices.size() > 2200 or vertices.size() % 3 != 0:
-			_fail(world, "Saguaro geometry must retain a bounded, closed tube mesh.")
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		if vertices.size() < 300 or vertices.size() > 2200:
+			_fail(world, "Saguaro geometry must retain a bounded, welded tube mesh.")
 			return
+		if indices.size() < vertices.size() * 2 or indices.size() % 3 != 0:
+			_fail(world, "Saguaro tube triangles must use a welded indexed surface rather than duplicated flat-shaded vertices.")
+			return
+		for index in indices:
+			if index < 0 or index >= vertices.size():
+				_fail(world, "Saguaro triangle indices must reference the welded vertex buffer.")
+				return
 		if normals.size() != vertices.size() or uvs.size() != vertices.size():
 			_fail(world, "Saguaro tube vertices must carry generated normals and continuous UV coordinates.")
 			return
@@ -27,6 +35,9 @@ func _initialize() -> void:
 				return
 			if not is_finite(normals[index].x) or not is_finite(normals[index].y) or not is_finite(normals[index].z):
 				_fail(world, "Saguaro generated normals must remain finite.")
+				return
+			if absf(normals[index].length() - 1.0) > 0.015:
+				_fail(world, "Welded saguaro tube normals must be normalized for stable smooth shading.")
 				return
 		var material := mesh.surface_get_material(0) as ShaderMaterial
 		if material == null or material.shader == null:
