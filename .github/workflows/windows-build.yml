@@ -122,7 +122,7 @@ jobs:
           done
           if [ "$ROUTE_DONE" -ne 1 ]; then
             cat game-runtime.log
-            echo "The complete 17-stop preview route did not finish within 90 seconds"
+            echo "The complete 19-stop preview route did not finish within 90 seconds"
             exit 1
           fi
           ROUTE_ELAPSED=$(grep -F "PREVIEW_ROUTE_COMPLETE:" game-runtime.log | tail -n 1 | sed -E 's/.*elapsed=([0-9.]+).*/\1/')
@@ -172,7 +172,7 @@ jobs:
           fi
           echo "Gameplay preview waypoint trace:"
           grep -F "PREVIEW_WAYPOINT_COMPLETE:" game-runtime.log > preview-waypoints.log || true
-          for waypoint in town_establishing main_street saloon_approach saloon_interior saloon_exit town_street_clearance town_north_exit rock_far_lod rock_close west_ridge_approach herd_approach herd_close herd_clearance south_detour tyrannosaur_vista return_overlook town_return; do
+          for waypoint in town_establishing main_street saloon_approach saloon_interior saloon_exit town_street_clearance town_north_exit rock_far_lod rock_close west_ridge_approach herd_approach herd_close herd_tail_close herd_limb_close herd_clearance south_detour tyrannosaur_vista return_overlook town_return; do
             if ! grep -Fq "$waypoint" preview-waypoints.log; then
               echo "Missing completed preview waypoint: $waypoint"
               cat game-runtime.log
@@ -205,9 +205,11 @@ jobs:
           capture_waypoint_frame "rock_far_lod" "preview-rock-far-lod.png"
           capture_waypoint_frame "rock_close" "preview-rock-close.png"
           capture_waypoint_frame "herd_close" "preview-herd-close.png"
+          capture_waypoint_frame "herd_tail_close" "preview-herd-tail-close.png"
+          capture_waypoint_frame "herd_limb_close" "preview-herd-limb-close.png"
           capture_waypoint_frame "tyrannosaur_vista" "preview-tyrannosaur.png"
           if ! grep -Fq "PREVIEW_ROUTE_COMPLETE:" game-runtime.log; then
-            echo "The complete 17-stop preview route did not emit its completion marker"
+            echo "The complete 19-stop preview route did not emit its completion marker"
             cat game-runtime.log
             exit 1
           fi
@@ -237,6 +239,8 @@ jobs:
             preview-rock-far-lod.png
             preview-rock-close.png
             preview-herd-close.png
+            preview-herd-tail-close.png
+            preview-herd-limb-close.png
             preview-tyrannosaur.png
           if-no-files-found: ignore
           retention-days: 7
