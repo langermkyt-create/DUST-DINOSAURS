@@ -456,9 +456,10 @@ func _append_cactus_tube(surface: SurfaceTool, points: PackedVector3Array, radii
 			var u := float(segment) / float(side_count)
 			var v0 := float(ring_index) / float(maxi(1, rings.size() - 1))
 			var v1 := float(ring_index + 1) / float(maxi(1, rings.size() - 1))
-			var height_tint := 0.94 + 0.08 * v0
-			var rib_tint := 0.96 + 0.04 * cos(TAU * u * 6.0)
-			var tint := base_color * height_tint * rib_tint
+			# Keep shared tube vertices attribute-identical so SurfaceTool can weld
+			# adjacent triangles and generate continuous normals. Rib/areole color
+			# variation is supplied by the UV-driven saguaro shader below.
+			var tint := base_color
 			var a: Vector3 = rings[ring_index][segment]
 			var b: Vector3 = rings[ring_index][next_segment]
 			var c: Vector3 = rings[ring_index + 1][segment]
@@ -484,14 +485,14 @@ func _append_cactus_tube(surface: SurfaceTool, points: PackedVector3Array, radii
 		var next_segment := (segment + 1) % side_count
 		var u := float(segment) / float(side_count)
 		var next_u := 1.0 if next_segment == 0 else float(next_segment) / float(side_count)
-		surface.set_color(base_color * 0.88)
+		surface.set_color(base_color)
 		surface.set_uv(Vector2(0.5, 0.0))
 		surface.add_vertex(bottom_center)
 		surface.set_uv(Vector2(next_u, 0.0))
 		surface.add_vertex(rings[0][next_segment])
 		surface.set_uv(Vector2(u, 0.0))
 		surface.add_vertex(rings[0][segment])
-		surface.set_color(base_color * 0.96)
+		surface.set_color(base_color)
 		surface.set_uv(Vector2(0.5, 1.0))
 		surface.add_vertex(top_center)
 		surface.set_uv(Vector2(u, 1.0))
@@ -563,6 +564,9 @@ func _make_saguaro_mesh(variant: int) -> ArrayMesh:
 				Vector3(-0.57, 2.34, 0.0)
 			])
 			_append_cactus_tube(surface, other_points, PackedFloat32Array([0.15, 0.13, 0.115, 0.09, 0.065]), green * 1.035)
+	# Weld identical position/UV/color vertices before normal generation. This
+	# smooths each tube along and around its rings while preserving the UV seam.
+	surface.index()
 	surface.generate_normals()
 	var mesh := surface.commit()
 	mesh.surface_set_material(0, _saguaro_surface_material())
